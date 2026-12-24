@@ -1,0 +1,4 @@
+-- StyleLoop V2 Database Schema
+-- Primary migration lives at: supabase/migrations/001_styleloop_v2.sql
+-- Optional seed data lives at: supabase/migrations/002_seed_catalog.sql
+-- Run 001_styleloop_v2.sql first, then 002_seed_catalog.sql in Supabase SQL Editor.

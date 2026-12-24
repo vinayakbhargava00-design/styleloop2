@@ -1,0 +1,659 @@
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Calendar, Heart, Sparkles, Tag, Trash2 } from 'lucide-react'
+import { CatalogListing } from '../components/CatalogListing'
+import { EditorialImage } from '../components/EditorialImage'
+import { ProductCard } from '../components/ProductCard'
+import { SearchAutocomplete } from '../components/SearchAutocomplete'
+import { useStore } from '../context/StoreContext'
+import {
+  formatShortDate,
+  getDaysRemaining,
+  getVerifiedDiscountPercent,
+} from '../lib/format'
+import {
+  TRADITIONAL_CATEGORIES,
+  TRADITIONAL_CATEGORY_NAMES,
+  WOMEN_SECTIONS,
+} from '../lib/filterSort'
+import { getSuggestedKeywords } from '../lib/search'
+
+export function ShopPage() {
+  const { products } = useStore()
+  return (
+    <CatalogListing
+      title="All Products"
+      kicker="The Complete Edit"
+      description="Explore every curated contemporary piece, traditional silhouette, sneaker, and accessory available on StyleLoop."
+      products={products}
+    />
+  )
+}
+
+export function MenPage() {
+  const { products } = useStore()
+  const menProducts = useMemo(
+    () => products.filter((p) => p.audience === 'Men' || p.audience === 'Unisex'),
+    [products],
+  )
+  return (
+    <CatalogListing
+      title="Men"
+      kicker="Modern Wardrobe"
+      description="Tailored linen shirts, oversized cotton staples, utility trousers, heritage kurtas, sherwanis, and everyday trainers."
+      bannerImage="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1600&q=85"
+      products={menProducts}
+      initialAudience="Men"
+      hideAudienceFilter
+    />
+  )
+}
+
+export function WomenPage() {
+  const { products } = useStore()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeSlug = searchParams.get('section') || 'all'
+
+  const activeSection = useMemo(
+    () => WOMEN_SECTIONS.find((s) => s.slug === activeSlug) || WOMEN_SECTIONS[0],
+    [activeSlug],
+  )
+
+  const sectionProducts = useMemo(
+    () => products.filter((p) => p.published && activeSection.filter(p)),
+    [products, activeSection],
+  )
+
+  const countsBySlug = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const sec of WOMEN_SECTIONS) {
+      map.set(sec.slug, products.filter((p) => p.published && sec.filter(p)).length)
+    }
+    return map
+  }, [products])
+
+  const selectSection = (slug: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (slug === 'all') next.delete('section')
+    else next.set('section', slug)
+    setSearchParams(next, { replace: true })
+  }
+
+  return (
+    <CatalogListing
+      title={activeSection.slug === 'all' ? 'Women' : activeSection.label}
+      kicker="Women's Edit · Western & Ethnic"
+      description="Dedicated sections for Western Wear, Ethnic Wear, Dresses, Kurtis, Sarees, Co-ord Sets, Tops, and Footwear — plus curated unisex staples."
+      bannerImage={activeSection.image}
+      products={sectionProducts}
+      initialAudience="All"
+      hideAudienceFilter
+      headerSlot={
+        <div>
+          {/* Dedicated 8-Section Visual Rail */}
+          <div className="mb-4 flex items-center justify-between">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-taupe">
+              Shop Women&apos;s Sections
+            </p>
+            {activeSection.slug !== 'all' && (
+              <button
+                type="button"
+                onClick={() => selectSection('all')}
+                className="text-[11px] uppercase tracking-[0.14em] text-ink underline underline-offset-4 cursor-pointer"
+              >
+                Show All Women
+              </button>
+            )}
+          </div>
+
+          <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-2">
+            {WOMEN_SECTIONS.map((sec) => {
+              const selected = sec.slug === activeSection.slug
+              const count = countsBySlug.get(sec.slug) || 0
+              return (
+                <button
+                  key={sec.slug}
+                  type="button"
+                  onClick={() => selectSection(sec.slug)}
+                  aria-pressed={selected}
+                  className={`shrink-0 border px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                    selected
+                      ? 'border-ink bg-ink text-ivory'
+                      : 'border-line bg-ivory text-ink hover:border-ink'
+                  }`}
+                >
+                  {sec.label}
+                  <span className={`ml-2 text-[10px] ${selected ? 'text-champagne' : 'text-taupe'}`}>
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Editorial Mini-Cards when on All Women */}
+          {activeSection.slug === 'all' && (
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {WOMEN_SECTIONS.slice(1).map((sec) => (
+                <button
+                  key={sec.slug}
+                  type="button"
+                  onClick={() => selectSection(sec.slug)}
+                  className="group relative overflow-hidden bg-sand text-left aspect-[4/3] cursor-pointer"
+                >
+                  <EditorialImage
+                    src={sec.image}
+                    alt={sec.label}
+                    className="h-full w-full transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-ivory">
+                    <p className="font-display text-lg leading-tight">{sec.label}</p>
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-champagne">
+                      {countsBySlug.get(sec.slug) || 0} pieces
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      }
+    />
+  )
+}
+
+export function TraditionalPage() {
+  const { products } = useStore()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeSlug = searchParams.get('category') || 'all'
+
+  const allTraditional = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          p.published &&
+          (TRADITIONAL_CATEGORY_NAMES.has(p.category) ||
+            p.tags.some((t) => ['traditional', 'ethnic', 'festive', 'wedding'].includes(t.toLowerCase()))),
+      ),
+    [products],
+  )
+
+  const activeCategory = useMemo(
+    () => TRADITIONAL_CATEGORIES.find((c) => c.slug === activeSlug) || null,
+    [activeSlug],
+  )
+
+  const displayProducts = useMemo(
+    () => (activeCategory ? products.filter((p) => p.published && activeCategory.filter(p)) : allTraditional),
+    [products, activeCategory, allTraditional],
+  )
+
+  const setCategory = (slug: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (slug === 'all') next.delete('category')
+    else next.set('category', slug)
+    setSearchParams(next, { replace: true })
+  }
+
+  return (
+    <CatalogListing
+      title={activeCategory ? activeCategory.label : 'Traditional Wear'}
+      kicker="Heritage & Craft"
+      description={
+        activeCategory
+          ? activeCategory.subtitle
+          : 'Curated Indian ethnic attire across Men’s Kurtas, Sherwanis, Ethnic Jackets, Sarees, Lehengas, Anarkali Suits, Salwar Suits, Kurtis, Festive & Wedding Wear.'
+      }
+      bannerImage={
+        activeCategory?.image ||
+        'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1600&q=85'
+      }
+      products={displayProducts}
+      headerSlot={
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-taupe">
+              Traditional Collections
+            </p>
+            {activeCategory && (
+              <button
+                type="button"
+                onClick={() => setCategory('all')}
+                className="text-[11px] uppercase tracking-[0.14em] text-ink underline underline-offset-4 cursor-pointer"
+              >
+                View All Traditional
+              </button>
+            )}
+          </div>
+
+          <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-2">
+            <button
+              type="button"
+              onClick={() => setCategory('all')}
+              aria-pressed={!activeCategory}
+              className={`shrink-0 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+                !activeCategory ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-ink'
+              }`}
+            >
+              All ({allTraditional.length})
+            </button>
+            {TRADITIONAL_CATEGORIES.map((cat) => {
+              const count = products.filter((p) => p.published && cat.filter(p)).length
+              const active = activeSlug === cat.slug
+              return (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => setCategory(cat.slug)}
+                  aria-pressed={active}
+                  className={`shrink-0 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+                    active ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-ink'
+                  }`}
+                >
+                  {cat.label} ({count})
+                </button>
+              )
+            })}
+          </div>
+
+          {!activeCategory && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {TRADITIONAL_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => setCategory(cat.slug)}
+                  className="group relative overflow-hidden bg-sand text-left aspect-[3/4] cursor-pointer"
+                >
+                  <EditorialImage
+                    src={cat.image}
+                    alt={cat.label}
+                    className="h-full w-full transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-ivory">
+                    <p className="font-display text-lg leading-tight">{cat.label}</p>
+                    <p className="mt-0.5 text-[10px] text-champagne line-clamp-1">{cat.subtitle}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      }
+    />
+  )
+}
+
+export function FestivePage() {
+  const { activeCollections, products } = useStore()
+  const festiveCampaigns = useMemo(
+    () =>
+      activeCollections.filter(
+        (c) => c.collectionType === 'festive' || c.collectionType === 'offer' || c.collectionType === 'traditional',
+      ),
+    [activeCollections],
+  )
+  const [selectedSlug, setSelectedSlug] = useState<string>('all')
+
+  const displayed = useMemo(
+    () => (selectedSlug === 'all' ? festiveCampaigns : festiveCampaigns.filter((c) => c.slug === selectedSlug)),
+    [festiveCampaigns, selectedSlug],
+  )
+
+  return (
+    <main className="min-h-[60vh]">
+      <section className="relative overflow-hidden bg-ink text-ivory">
+        <img
+          src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1800&q=85"
+          alt="Festive Offers"
+          className="absolute inset-0 h-full w-full object-cover opacity-50"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-ink/30" />
+        <div className="relative mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+          <p className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-champagne">
+            <Sparkles size={13} /> Active Campaigns Only
+          </p>
+          <h1 className="mt-3 font-display text-5xl sm:text-6xl lg:text-7xl">Festive Offers</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
+            Curated seasonal edits for Diwali, Wedding Season, Festive Ethnic Wear, Party Wear, and
+            Special Occasions. Expired promotions are automatically removed. Discounts are labeled
+            only when verified.
+          </p>
+          <div className="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setSelectedSlug('all')}
+              className={`shrink-0 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+                selectedSlug === 'all'
+                  ? 'border-champagne bg-champagne text-ink'
+                  : 'border-ivory/40 bg-transparent text-ivory hover:border-ivory'
+              }`}
+            >
+              All Active ({festiveCampaigns.length})
+            </button>
+            {festiveCampaigns.map((col) => (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => setSelectedSlug(col.slug)}
+                className={`shrink-0 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+                  selectedSlug === col.slug
+                    ? 'border-champagne bg-champagne text-ink'
+                    : 'border-ivory/40 bg-transparent text-ivory hover:border-ivory'
+                }`}
+              >
+                {col.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1360px] space-y-20 px-4 py-14 sm:px-6 lg:px-10">
+        {displayed.length === 0 ? (
+          <div className="border border-line bg-ivory px-6 py-20 text-center">
+            <h2 className="font-display text-3xl text-ink">No active festive campaigns</h2>
+            <p className="mt-2 text-sm text-taupe">
+              Check back soon, or explore our full Traditional &amp; Party collections.
+            </p>
+            <Link
+              to="/traditional"
+              className="mt-6 inline-flex h-11 items-center bg-ink px-6 text-[11px] uppercase tracking-[0.16em] text-ivory"
+            >
+              Browse Traditional Wear
+            </Link>
+          </div>
+        ) : (
+          displayed.map((campaign) => {
+            const items = campaign.productIds
+              .map((pid) => products.find((p) => p.id === pid || p.slug === pid))
+              .filter((p): p is NonNullable<typeof p> => Boolean(p && p.published))
+            const daysLeft = getDaysRemaining(campaign.endsAt)
+
+            return (
+              <section key={campaign.id} id={campaign.slug} className="space-y-8">
+                <div className="grid grid-cols-1 overflow-hidden border border-line bg-ivory lg:grid-cols-[1.1fr_0.9fr]">
+                  <div className="relative min-h-[260px] lg:min-h-[340px]">
+                    <EditorialImage
+                      src={campaign.bannerUrl}
+                      alt={campaign.title}
+                      className="h-full w-full"
+                    />
+                    {campaign.discountVerified && campaign.verifiedDiscount && (
+                      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 bg-ink px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory">
+                        <Tag size={12} /> {campaign.verifiedDiscount}% Verified Offer
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-col justify-center p-7 sm:p-10">
+                    <p className="text-[10px] uppercase tracking-[0.26em] text-champagne-deep">
+                      {campaign.subtitle}
+                    </p>
+                    <h2 className="mt-2 font-display text-4xl text-ink">{campaign.title}</h2>
+                    <p className="mt-3 text-sm leading-relaxed text-taupe">{campaign.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 border border-line bg-cream px-3 py-1.5 text-taupe">
+                        <Calendar size={13} />
+                        {formatShortDate(campaign.startsAt)} – {formatShortDate(campaign.endsAt)}
+                      </span>
+                      {daysLeft !== null && (
+                        <span className="border border-champagne bg-champagne/25 px-3 py-1.5 text-ink">
+                          {daysLeft} day{daysLeft === 1 ? '' : 's'} left
+                        </span>
+                      )}
+                      {!campaign.discountVerified && (
+                        <span className="border border-line bg-cream px-3 py-1.5 text-taupe">
+                          No unverified discounts claimed
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {items.length > 0 && (
+                  <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+                    {items.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )
+          })
+        )}
+      </div>
+    </main>
+  )
+}
+
+export function SneakersPage() {
+  const { products } = useStore()
+  const items = useMemo(() => products.filter((p) => p.category === 'Sneakers'), [products])
+  return (
+    <CatalogListing
+      title="Sneakers"
+      kicker="Footwear Edit"
+      description="Low-profile court classics and lightweight retro runners designed for everyday versatility."
+      bannerImage="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=85"
+      products={items}
+      hideCategoryFilter
+    />
+  )
+}
+
+export function AccessoriesPage() {
+  const { products } = useStore()
+  const items = useMemo(() => products.filter((p) => p.category === 'Accessories'), [products])
+  return (
+    <CatalogListing
+      title="Accessories"
+      kicker="Refined Finishing Touches"
+      description="Sculpted mini bags, daily totes, acetate eyewear, and minimalist watches with understated champagne details."
+      bannerImage="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1600&q=85"
+      products={items}
+      hideCategoryFilter
+    />
+  )
+}
+
+export function NewArrivalsPage() {
+  const { products } = useStore()
+  const items = useMemo(() => {
+    const flagged = products.filter((p) => p.isNewArrival)
+    return flagged.length > 0 ? flagged : products
+  }, [products])
+  return (
+    <CatalogListing
+      title="New Arrivals"
+      kicker="Just Added"
+      description="Freshly curated drops across Western essentials, Women's seasonal silhouettes, Traditional weaves, and Sneakers."
+      bannerImage="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=85"
+      products={items}
+      initialSort="newest"
+    />
+  )
+}
+
+export function TrendingPage() {
+  const { products } = useStore()
+  const items = useMemo(() => {
+    const flagged = products.filter((p) => p.isTrending || p.featured)
+    return flagged.length > 0 ? flagged : products
+  }, [products])
+  return (
+    <CatalogListing
+      title="Trending Products"
+      kicker="Most Explored"
+      description="Community-favourite pieces across oversized essentials, festive ethnic wear, satin evening dresses, and court sneakers."
+      bannerImage="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=85"
+      products={items}
+      initialSort="popular"
+    />
+  )
+}
+
+export function BestDealsPage() {
+  const { products } = useStore()
+  const [tier, setTier] = useState<'all' | '499' | '999' | 'verified'>('all')
+
+  const filtered = useMemo(() => {
+    if (tier === '499') return products.filter((p) => p.price <= 499)
+    if (tier === '999') return products.filter((p) => p.price <= 999)
+    if (tier === 'verified')
+      return products.filter(
+        (p) => getVerifiedDiscountPercent(p.price, p.originalPrice, p.discountVerified) !== null,
+      )
+    return products
+  }, [products, tier])
+
+  return (
+    <CatalogListing
+      title="Best Deals"
+      kicker="Smarter Spends"
+      description="Browse budget-friendly finds and retailer-verified savings. We never invent or inflate original prices."
+      bannerImage="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85"
+      products={filtered}
+      initialSort="price-asc"
+      headerSlot={
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['all', 'All Value Finds'],
+              ['499', 'Under ₹499'],
+              ['999', 'Under ₹999'],
+              ['verified', 'Verified Discounts Only'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTier(id)}
+              aria-pressed={tier === id}
+              className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+                tier === id ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-ink'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
+      emptyNote={
+        tier === 'verified'
+          ? 'No discounts are marked verified yet. Verify live retailer pricing in the Admin Dashboard to feature them here.'
+          : undefined
+      }
+    />
+  )
+}
+
+export function SearchPage() {
+  const { products } = useStore()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlQuery = searchParams.get('q') || ''
+  const suggestions = useMemo(() => getSuggestedKeywords(products), [products])
+
+  const handleQueryChange = (q: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (q.trim()) next.set('q', q)
+    else next.delete('q')
+    setSearchParams(next, { replace: true })
+  }
+
+  return (
+    <CatalogListing
+      title={urlQuery ? `Search: “${urlQuery}”` : 'Search StyleLoop'}
+      kicker="Typo-Tolerant Global Search"
+      description="Searches product names, brands, categories, clothing types, colours, tags, and descriptions with smart fuzzy matching."
+      products={products}
+      initialQuery={urlQuery}
+      showInlineSearch={false}
+      onQueryChange={handleQueryChange}
+      headerSlot={
+        <div className="mx-auto max-w-2xl space-y-3">
+          <SearchAutocomplete
+            initialValue={urlQuery}
+            autoFocus={!urlQuery}
+            onQueryChange={handleQueryChange}
+          />
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-taupe">
+            <span>Try:</span>
+            {['tshirt', 't shrt', 'oversizd', 'kurt', 'sare', 'snekers', 'hoodi'].map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => handleQueryChange(term)}
+                className="border border-line bg-ivory px-2.5 py-1 text-[11px] text-ink hover:border-ink cursor-pointer"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        </div>
+      }
+      emptyNote={
+        urlQuery
+          ? `No products matched “${urlQuery}”. We never display unrelated products to fill results. Try one of these categories: ${suggestions.slice(0, 5).join(', ')}.`
+          : undefined
+      }
+    />
+  )
+}
+
+export function WishlistPage() {
+  const { products, wishlist, clearWishlist } = useStore()
+  const saved = useMemo(
+    () => products.filter((p) => wishlist.includes(p.id) || wishlist.includes(p.slug)),
+    [products, wishlist],
+  )
+
+  return (
+    <main className="min-h-[60vh]">
+      <section className="border-b border-line bg-ivory px-5 py-12 text-center sm:py-16">
+        <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">Saved Pieces</p>
+        <h1 className="mt-2 font-display text-4xl text-ink sm:text-5xl">Wishlist</h1>
+        <p className="mt-2 text-sm text-taupe">
+          {saved.length} saved {saved.length === 1 ? 'item' : 'items'} — persisted in your browser
+          (and synced to Supabase when signed in).
+        </p>
+      </section>
+
+      <div className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6 lg:px-10">
+        {saved.length > 0 ? (
+          <>
+            <div className="mb-6 flex justify-end">
+              <button
+                type="button"
+                onClick={clearWishlist}
+                className="inline-flex items-center gap-1.5 border border-line bg-ivory px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-taupe hover:border-ink hover:text-ink cursor-pointer"
+              >
+                <Trash2 size={14} /> Clear Wishlist
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+              {saved.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="border border-line bg-ivory px-6 py-20 text-center">
+            <Heart size={32} className="mx-auto text-taupe" />
+            <h2 className="mt-4 font-display text-3xl text-ink">Your wishlist is empty</h2>
+            <p className="mt-2 text-sm text-taupe">
+              Tap the heart icon on any piece to curate your personal loop.
+            </p>
+            <Link
+              to="/women"
+              className="mt-7 inline-flex h-11 items-center gap-2 bg-ink px-7 text-[11px] uppercase tracking-[0.16em] text-ivory hover:bg-espresso"
+            >
+              Explore Collection <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
+      </div>
+    </main>
+  )
+}
