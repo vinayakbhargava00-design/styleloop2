@@ -87,6 +87,10 @@ export function TryOnPage() {
 
   const handleDownloadAll = async () => {
     if (!selectedProduct) return
+    if (selectedProduct.images.length === 0) {
+      showToast('No product image uploaded yet — add one in /admin to download references.', 'info')
+      return
+    }
     setDownloading(true)
     let successCount = 0
     for (let i = 0; i < selectedProduct.images.length; i++) {

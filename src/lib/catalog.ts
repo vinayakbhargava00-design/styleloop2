@@ -55,7 +55,7 @@ function mapDbProduct(
     discountVerified: Boolean(row.discount_verified),
     rating: Number(row.demo_rating) || 0,
     reviewCount: Number(row.review_count) || 0,
-    images: imgs.length > 0 ? imgs : ['https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85'],
+    images: imgs,
     sizes: Array.isArray(row.sizes) ? row.sizes : [],
     colours: Array.isArray(row.colours) ? row.colours : [],
     tags: Array.isArray(row.tags) ? row.tags : [],

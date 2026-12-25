@@ -97,6 +97,9 @@ export function ProductDetailPage() {
   if (selectedSize) tryOnQuery.set('size', selectedSize)
   const tryOnPath = `/try-on/${product.slug || product.id}${tryOnQuery.toString() ? `?${tryOnQuery}` : ''}`
 
+  const hasAmazonDirectSource =
+    !product.amazonUrl && product.sourcePlatform === 'Amazon' && Boolean(product.sourceUrl)
+
   const handleAffiliateClick = (platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO') => {
     void recordAffiliateClick(product.id, platform, 'product_detail')
     const urlMap = {
@@ -105,9 +108,17 @@ export function ProductDetailPage() {
       Myntra: product.myntraUrl,
       AJIO: product.ajioUrl,
     }
-    const url = urlMap[platform] || getRetailerSearchUrl(product, platform)
+    const directSourceFallback =
+      platform === 'Amazon' && hasAmazonDirectSource ? product.sourceUrl : null
+    const url = urlMap[platform] || directSourceFallback || getRetailerSearchUrl(product, platform)
     window.open(url, '_blank', 'noopener,noreferrer')
-    showToast(urlMap[platform] ? `Opening ${platform} affiliate link…` : `Opening ${platform} search results`)
+    showToast(
+      urlMap[platform]
+        ? `Opening ${platform} affiliate link…`
+        : directSourceFallback
+          ? `Opening ${platform} product page…`
+          : `Opening ${platform} search results`,
+    )
   }
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
@@ -213,8 +224,10 @@ export function ProductDetailPage() {
 
           {/* Pricing */}
           <div className="mt-5 flex flex-wrap items-baseline gap-3">
-            <span className="font-display text-3xl text-ink">{formatRupee(product.price)}</span>
-            {product.originalPrice && product.originalPrice > product.price && (
+            <span className="font-display text-3xl text-ink">
+              {product.price > 0 ? formatRupee(product.price) : 'Price TBC'}
+            </span>
+            {product.price > 0 && product.originalPrice && product.originalPrice > product.price && (
               <s className="text-lg text-taupe">{formatRupee(product.originalPrice)}</s>
             )}
             {verifiedPct !== null ? (
@@ -222,6 +235,7 @@ export function ProductDetailPage() {
                 {verifiedPct}% Verified Discount
               </span>
             ) : (
+              product.price > 0 &&
               product.originalPrice &&
               product.originalPrice > product.price && (
                 <span className="border border-line bg-cream px-2 py-0.5 text-[10px] text-taupe">
@@ -234,11 +248,17 @@ export function ProductDetailPage() {
           {/* Rating & Availability */}
           <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-line pb-5 text-xs">
             <span className="inline-flex items-center gap-1.5 text-ink">
-              <Star size={14} className="fill-champagne-deep text-champagne-deep" />
-              <strong>{product.rating.toFixed(1)}</strong>
-              <span className="text-taupe">
-                ({approvedReviews.length > 0 ? `${approvedReviews.length} approved` : `${product.reviewCount} catalog rating`})
-              </span>
+              <Star size={14} className={product.rating > 0 ? 'fill-champagne-deep text-champagne-deep' : 'text-taupe'} />
+              {product.rating > 0 ? (
+                <>
+                  <strong>{product.rating.toFixed(1)}</strong>
+                  <span className="text-taupe">
+                    ({approvedReviews.length > 0 ? `${approvedReviews.length} approved` : `${product.reviewCount} catalog rating`})
+                  </span>
+                </>
+              ) : (
+                <span className="text-taupe">Not rated yet</span>
+              )}
             </span>
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] ${
@@ -396,7 +416,11 @@ export function ProductDetailPage() {
               onClick={() => handleAffiliateClick('Amazon')}
               className="inline-flex h-12 items-center justify-center gap-2 bg-[#232f3e] px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-white transition hover:bg-[#1a2430] cursor-pointer"
             >
-              {hasAmazonAffiliate ? 'Buy on Amazon' : 'Find on Amazon'}
+              {hasAmazonAffiliate
+                ? 'Buy on Amazon'
+                : hasAmazonDirectSource
+                  ? 'View on Amazon'
+                  : 'Find on Amazon'}
               <ExternalLink size={14} />
             </button>
             <button
@@ -413,7 +437,9 @@ export function ProductDetailPage() {
             <ShieldCheck size={14} className="mt-0.5 shrink-0 text-champagne-deep" />
             {hasAmazonAffiliate || hasFlipkartAffiliate || hasMyntraAffiliate || hasAjioAffiliate
               ? 'Affiliate links are loaded directly from StyleLoop’s database. Qualifying purchases may earn a commission at no extra cost to you.'
-              : 'Retailer search links only — no affiliate URL is configured for this demo item yet. Add live Amazon/Flipkart/Myntra/AJIO URLs in /admin.'}
+              : hasAmazonDirectSource
+                ? 'Direct Amazon product link — add your SiteStripe/EarnKaro affiliate URL in /admin to track commissions.'
+                : 'Retailer search links only — no affiliate URL is configured for this item yet. Add live Amazon/Flipkart/Myntra/AJIO URLs in /admin.'}
           </p>
 
           {/* Tags */}

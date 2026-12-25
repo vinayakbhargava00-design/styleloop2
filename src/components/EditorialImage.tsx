@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 interface EditorialImageProps {
-  src: string
+  src?: string | null
   alt: string
   className?: string
   loading?: 'lazy' | 'eager'
