@@ -614,6 +614,7 @@ export function AdminPage() {
                                 p.amazonUrl ? 'Amazon' : '',
                                 p.flipkartUrl ? 'Flipkart' : '',
                                 p.myntraUrl ? 'Myntra' : '',
+                                p.ajioUrl ? 'AJIO' : '',
                               ]
                                 .filter(Boolean)
                                 .join(' + ') || 'None'}

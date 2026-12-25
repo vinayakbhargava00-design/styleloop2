@@ -61,7 +61,7 @@ interface DraftState {
   specs: { key: string; value: string }[]
   productUrl: string
   affiliateUrl: string
-  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other'
+  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' | 'Other'
   stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock'
   featured: boolean
   isTrending: boolean
@@ -397,6 +397,7 @@ export function AiImporterPanel({
     const amazonUrl = draft.platform === 'Amazon' ? draft.affiliateUrl.trim() : ''
     const flipkartUrl = draft.platform === 'Flipkart' ? draft.affiliateUrl.trim() : ''
     const myntraUrl = draft.platform === 'Myntra' ? draft.affiliateUrl.trim() : ''
+    const ajioUrl = draft.platform === 'AJIO' ? draft.affiliateUrl.trim() : ''
 
     try {
       const productId = await saveProduct({
@@ -423,6 +424,7 @@ export function AiImporterPanel({
         amazonUrl: amazonUrl || (draft.platform === 'Other' ? draft.affiliateUrl.trim() : ''),
         flipkartUrl,
         myntraUrl,
+        ajioUrl,
         stockStatus: draft.stockStatus,
         featured: draft.featured,
         isTrending: draft.isTrending,
@@ -503,6 +505,7 @@ export function AiImporterPanel({
         amazonUrl: draft.platform === 'Amazon' ? draft.affiliateUrl : null,
         flipkartUrl: draft.platform === 'Flipkart' ? draft.affiliateUrl : null,
         myntraUrl: draft.platform === 'Myntra' ? draft.affiliateUrl : null,
+        ajioUrl: draft.platform === 'AJIO' ? draft.affiliateUrl : null,
         createdAt: new Date().toISOString(),
       }
     : null
@@ -766,6 +769,7 @@ export function AiImporterPanel({
                   <option value="Amazon">Amazon</option>
                   <option value="Flipkart">Flipkart</option>
                   <option value="Myntra">Myntra</option>
+                  <option value="AJIO">AJIO</option>
                   <option value="Other">Other</option>
                 </select>
               </label>

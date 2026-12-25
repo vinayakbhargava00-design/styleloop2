@@ -24,7 +24,7 @@ interface ExtractedProduct {
   tags: string[]
   brand: string
   audience: 'Men' | 'Women' | 'Unisex'
-  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other'
+  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' | 'Other'
 }
 
 interface DuplicateMatch {

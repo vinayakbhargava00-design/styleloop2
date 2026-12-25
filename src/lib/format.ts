@@ -82,11 +82,14 @@ export function formatShortDate(iso?: string | null): string {
 
 export function getRetailerSearchUrl(
   product: Product,
-  platform: 'Amazon' | 'Flipkart' | 'Myntra',
+  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO',
 ): string {
   const query = encodeURIComponent(`${product.brand} ${product.name}`.trim())
   if (platform === 'Myntra') {
     return `https://www.myntra.com/${encodeURIComponent(`${product.brand} ${product.name}`.trim().toLowerCase().replace(/\s+/g, '-'))}`
+  }
+  if (platform === 'AJIO') {
+    return `https://www.ajio.com/search/?text=${query}`
   }
   return platform === 'Amazon'
     ? `https://www.amazon.in/s?k=${query}`

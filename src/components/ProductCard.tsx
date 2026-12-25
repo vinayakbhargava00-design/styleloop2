@@ -26,12 +26,15 @@ export function ProductCard({ product, compact = false, previewOnly = false }: P
   const activeImg =
     hovered && product.images.length > 1 ? product.images[1] : product.images[0]
 
-  const primaryAffiliateUrl = product.amazonUrl || product.myntraUrl || product.flipkartUrl || null
-  const primaryPlatform: 'Amazon' | 'Flipkart' | 'Myntra' = product.amazonUrl
+  const primaryAffiliateUrl =
+    product.amazonUrl || product.myntraUrl || product.ajioUrl || product.flipkartUrl || null
+  const primaryPlatform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' = product.amazonUrl
     ? 'Amazon'
     : product.myntraUrl
       ? 'Myntra'
-      : 'Flipkart'
+      : product.ajioUrl
+        ? 'AJIO'
+        : 'Flipkart'
 
   const handleShopNow = (e: React.MouseEvent) => {
     if (previewOnly) {

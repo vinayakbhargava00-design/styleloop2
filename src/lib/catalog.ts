@@ -32,7 +32,7 @@ function mapDbProduct(
   row: Record<string, any>,
   categoriesById: Map<string, string>,
   imagesByProduct: Map<string, string[]>,
-  linksByProduct: Map<string, { amazon?: string; flipkart?: string; myntra?: string; verified: boolean }>,
+  linksByProduct: Map<string, { amazon?: string; flipkart?: string; myntra?: string; ajio?: string; verified: boolean }>,
 ): Product {
   const imgs = imagesByProduct.get(row.id) || []
   const links = linksByProduct.get(row.id) || { verified: false }
@@ -72,6 +72,7 @@ function mapDbProduct(
     amazonUrl: links.amazon || null,
     flipkartUrl: links.flipkart || null,
     myntraUrl: links.myntra || null,
+    ajioUrl: links.ajio || null,
     affiliateVerified: links.verified,
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || undefined,
@@ -142,12 +143,13 @@ export async function loadCatalog(options?: { includeUnpublished?: boolean }): P
       imagesByProduct.set(im.product_id, list)
     }
 
-    const linksByProduct = new Map<string, { amazon?: string; flipkart?: string; myntra?: string; verified: boolean }>()
+    const linksByProduct = new Map<string, { amazon?: string; flipkart?: string; myntra?: string; ajio?: string; verified: boolean }>()
     for (const lk of linkRes.data || []) {
       const entry = linksByProduct.get(lk.product_id) || { verified: false }
       if (lk.platform === 'Amazon') entry.amazon = lk.url
       if (lk.platform === 'Flipkart') entry.flipkart = lk.url
       if (lk.platform === 'Myntra') entry.myntra = lk.url
+      if (lk.platform === 'AJIO') entry.ajio = lk.url
       if (lk.is_verified !== false) entry.verified = true
       linksByProduct.set(lk.product_id, entry)
     }
@@ -239,7 +241,7 @@ export function getActiveCollections(collections: Collection[]): Collection[] {
 // -----------------------------------------------------------------------------
 export async function recordAffiliateClick(
   productId: string,
-  platform: 'Amazon' | 'Flipkart' | 'Myntra',
+  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO',
   source = 'product_detail',
 ): Promise<void> {
   // Prefer Vercel serverless endpoint when deployed
@@ -396,6 +398,7 @@ export interface ProductInput {
   amazonUrl: string
   flipkartUrl: string
   myntraUrl?: string
+  ajioUrl?: string
   stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock'
   featured: boolean
   isTrending: boolean
@@ -404,7 +407,7 @@ export interface ProductInput {
   published: boolean
   shortDescription?: string
   sourceUrl?: string | null
-  sourcePlatform?: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other' | null
+  sourcePlatform?: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' | 'Other' | null
   specifications?: Record<string, string>
 }
 
@@ -539,6 +542,15 @@ export async function saveProduct(input: ProductInput): Promise<string> {
       product_id: productId,
       platform: 'Myntra',
       url: input.myntraUrl.trim(),
+      is_verified: true,
+      verified_at: new Date().toISOString(),
+    })
+  }
+  if (input.ajioUrl?.trim()) {
+    linksToInsert.push({
+      product_id: productId,
+      platform: 'AJIO',
+      url: input.ajioUrl.trim(),
       is_verified: true,
       verified_at: new Date().toISOString(),
     })
@@ -687,7 +699,9 @@ export async function fetchAffiliateClicks(days?: number): Promise<AffiliateClic
         ? 'Flipkart'
         : row.platform === 'Myntra'
           ? 'Myntra'
-          : 'Amazon',
+          : row.platform === 'AJIO'
+            ? 'AJIO'
+            : 'Amazon',
     source: row.source || 'product_detail',
     referrer: row.referrer || null,
     clickedAt: row.clicked_at,

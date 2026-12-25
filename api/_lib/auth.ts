@@ -155,12 +155,13 @@ export async function logAdminAction(
   }
 }
 
-export function detectPlatform(rawUrl: string): 'Amazon' | 'Flipkart' | 'Myntra' | 'Other' {
+export function detectPlatform(rawUrl: string): 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' | 'Other' {
   try {
     const host = new URL(rawUrl).hostname.toLowerCase()
     if (host.includes('amazon.') || host === 'amzn.to' || host === 'amzn.in' || host === 'link.amazon') return 'Amazon'
     if (host.includes('flipkart.') || host === 'fkrt.it') return 'Flipkart'
     if (host.includes('myntra.') || host === 'myntr.it' || host.includes('earnkaro.')) return 'Myntra'
+    if (host.includes('ajio.') || host === 'ajiio.in') return 'AJIO'
     return 'Other'
   } catch {
     return 'Other'

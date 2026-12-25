@@ -69,13 +69,14 @@ export interface Product {
   amazonUrl?: string | null
   flipkartUrl?: string | null
   myntraUrl?: string | null
+  ajioUrl?: string | null
   affiliateVerified?: boolean
   createdAt: string
   updatedAt?: string
   demoOnly?: boolean
   shortDescription?: string
   sourceUrl?: string | null
-  sourcePlatform?: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other' | null
+  sourcePlatform?: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' | 'Other' | null
   specifications?: Record<string, string>
 }
 
@@ -158,7 +159,7 @@ export interface ImportedProductResult {
     tags: string[]
     brand: string
     audience: Audience
-    platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other'
+    platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO' | 'Other'
   }
   seoTitle: string
   affiliateUrl: string
@@ -203,7 +204,7 @@ export interface Review {
 export interface AffiliateClick {
   id: string
   productId: string | null
-  platform: 'Amazon' | 'Flipkart' | 'Myntra'
+  platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO'
   source: string
   referrer?: string | null
   clickedAt: string

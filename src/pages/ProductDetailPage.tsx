@@ -97,27 +97,17 @@ export function ProductDetailPage() {
   if (selectedSize) tryOnQuery.set('size', selectedSize)
   const tryOnPath = `/try-on/${product.slug || product.id}${tryOnQuery.toString() ? `?${tryOnQuery}` : ''}`
 
-  const handleAffiliateClick = (platform: 'Amazon' | 'Flipkart' | 'Myntra') => {
+  const handleAffiliateClick = (platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO') => {
     void recordAffiliateClick(product.id, platform, 'product_detail')
-    const url =
-      (platform === 'Amazon'
-        ? product.amazonUrl
-        : platform === 'Myntra'
-          ? product.myntraUrl
-          : product.flipkartUrl) || getRetailerSearchUrl(product, platform)
+    const urlMap = {
+      Amazon: product.amazonUrl,
+      Flipkart: product.flipkartUrl,
+      Myntra: product.myntraUrl,
+      AJIO: product.ajioUrl,
+    }
+    const url = urlMap[platform] || getRetailerSearchUrl(product, platform)
     window.open(url, '_blank', 'noopener,noreferrer')
-    const hasLive = Boolean(
-      platform === 'Amazon'
-        ? product.amazonUrl
-        : platform === 'Myntra'
-          ? product.myntraUrl
-          : product.flipkartUrl,
-    )
-    showToast(
-      hasLive
-        ? `Opening ${platform} affiliate link…`
-        : `Opening ${platform} search results`,
-    )
+    showToast(urlMap[platform] ? `Opening ${platform} affiliate link…` : `Opening ${platform} search results`)
   }
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
@@ -144,6 +134,7 @@ export function ProductDetailPage() {
   const hasAmazonAffiliate = Boolean(product.amazonUrl)
   const hasFlipkartAffiliate = Boolean(product.flipkartUrl)
   const hasMyntraAffiliate = Boolean(product.myntraUrl)
+  const hasAjioAffiliate = Boolean(product.ajioUrl)
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -390,6 +381,16 @@ export function ProductDetailPage() {
                 <ExternalLink size={14} />
               </button>
             )}
+            {hasAjioAffiliate && (
+              <button
+                type="button"
+                onClick={() => handleAffiliateClick('AJIO')}
+                className="inline-flex h-12 items-center justify-center gap-2 bg-[#2c4152] px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-white transition hover:bg-[#1e2d39] cursor-pointer sm:col-span-2"
+              >
+                Buy on AJIO
+                <ExternalLink size={14} />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleAffiliateClick('Amazon')}
@@ -410,9 +411,9 @@ export function ProductDetailPage() {
 
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-taupe">
             <ShieldCheck size={14} className="mt-0.5 shrink-0 text-champagne-deep" />
-            {hasAmazonAffiliate || hasFlipkartAffiliate || hasMyntraAffiliate
+            {hasAmazonAffiliate || hasFlipkartAffiliate || hasMyntraAffiliate || hasAjioAffiliate
               ? 'Affiliate links are loaded directly from StyleLoop’s database. Qualifying purchases may earn a commission at no extra cost to you.'
-              : 'Retailer search links only — no affiliate URL is configured for this demo item yet. Add live Amazon/Flipkart/Myntra URLs in /admin.'}
+              : 'Retailer search links only — no affiliate URL is configured for this demo item yet. Add live Amazon/Flipkart/Myntra/AJIO URLs in /admin.'}
           </p>
 
           {/* Tags */}
