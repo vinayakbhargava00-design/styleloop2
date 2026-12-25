@@ -26,7 +26,7 @@ const SECONDARY_LINKS = [
 ]
 
 export function Header() {
-  const { wishlist, catalogSource } = useStore()
+  const { wishlist, catalogSource, siteSettings } = useStore()
   const location = useLocation()
   const drawerRef = useRef<HTMLDialogElement>(null)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -53,8 +53,8 @@ export function Header() {
   return (
     <>
       <div className="bg-ink px-4 py-2 text-center text-[10px] uppercase tracking-[0.22em] text-ivory/90">
-        <Link to="/festive" className="hover:text-champagne transition-colors">
-          Festive Season Edit Now Live — Curated Diwali, Wedding &amp; Occasion Wear
+        <Link to={siteSettings.announcementLink || '/festive'} className="hover:text-champagne transition-colors">
+          {siteSettings.announcementText}
         </Link>
         {catalogSource === 'demo' && (
           <span className="ml-3 hidden border border-champagne/40 px-2 py-0.5 text-[9px] text-champagne sm:inline-block">

@@ -20,7 +20,7 @@ const CATEGORY_CARDS = [
 ]
 
 export function HomePage() {
-  const { products, activeCollections, loading } = useStore()
+  const { products, activeCollections, loading, siteSettings } = useStore()
 
   const published = products.filter((p) => p.published)
   const trending = published.filter((p) => p.isTrending || p.featured).slice(0, 4)
@@ -48,7 +48,7 @@ export function HomePage() {
       {/* Editorial Hero */}
       <section className="relative overflow-hidden bg-ink text-ivory">
         <img
-          src={HERO_IMG}
+          src={siteSettings.heroImageUrl || HERO_IMG}
           alt="StyleLoop editorial fashion campaign"
           className="absolute inset-0 h-full w-full object-cover object-[50%_28%] opacity-75"
         />
@@ -56,16 +56,13 @@ export function HomePage() {
         <div className="relative mx-auto flex min-h-[600px] max-w-[1360px] flex-col justify-center px-5 py-20 sm:px-8 lg:min-h-[680px] lg:px-10">
           <div className="max-w-2xl animate-fade-up">
             <p className="text-[10px] uppercase tracking-[0.32em] text-champagne">
-              Curated Fashion Discovery · V2
+              {siteSettings.heroKicker}
             </p>
-            <h1 className="mt-4 font-display text-[52px] leading-[0.95] tracking-wide sm:text-[72px] lg:text-[86px]">
-              Your Style.
-              <br />
-              Your Budget.
+            <h1 className="mt-4 whitespace-pre-line font-display text-[52px] leading-[0.95] tracking-wide sm:text-[72px] lg:text-[86px]">
+              {siteSettings.heroTitle}
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-ivory/85 sm:text-base">
-              Editorial contemporary fashion, heritage Indian ethnic wear, and refined daily
-              essentials curated from trusted retailers with transparent pricing.
+              {siteSettings.heroDescription}
             </p>
 
             {/* Hero Global Fuzzy Search */}

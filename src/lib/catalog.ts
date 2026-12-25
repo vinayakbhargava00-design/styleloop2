@@ -1,12 +1,16 @@
 import { SEED_BRANDS, SEED_CATEGORIES, SEED_COLLECTIONS, SEED_PRODUCTS } from '../data/seedCatalog'
-import type {
-  AffiliateClick,
-  Brand,
-  Category,
-  Collection,
-  Product,
-  Review,
-  ReviewStatus,
+import {
+  DEFAULT_SITE_SETTINGS,
+  type AdminActivityLog,
+  type AffiliateClick,
+  type Brand,
+  type Category,
+  type Collection,
+  type DuplicateMatch,
+  type Product,
+  type Review,
+  type ReviewStatus,
+  type SiteSettings,
 } from '../types'
 import { isCollectionActiveNow, slugify } from './format'
 import { isSupabaseConfigured, supabase } from './supabase'
@@ -28,7 +32,7 @@ function mapDbProduct(
   row: Record<string, any>,
   categoriesById: Map<string, string>,
   imagesByProduct: Map<string, string[]>,
-  linksByProduct: Map<string, { amazon?: string; flipkart?: string; verified: boolean }>,
+  linksByProduct: Map<string, { amazon?: string; flipkart?: string; myntra?: string; verified: boolean }>,
 ): Product {
   const imgs = imagesByProduct.get(row.id) || []
   const links = linksByProduct.get(row.id) || { verified: false }
@@ -67,10 +71,16 @@ function mapDbProduct(
     published: row.published !== false,
     amazonUrl: links.amazon || null,
     flipkartUrl: links.flipkart || null,
+    myntraUrl: links.myntra || null,
     affiliateVerified: links.verified,
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || undefined,
     demoOnly: false,
+    shortDescription: row.short_description || '',
+    sourceUrl: row.source_url || null,
+    sourcePlatform: row.source_platform || null,
+    specifications:
+      row.specifications && typeof row.specifications === 'object' ? row.specifications : {},
   }
 }
 
@@ -132,11 +142,12 @@ export async function loadCatalog(options?: { includeUnpublished?: boolean }): P
       imagesByProduct.set(im.product_id, list)
     }
 
-    const linksByProduct = new Map<string, { amazon?: string; flipkart?: string; verified: boolean }>()
+    const linksByProduct = new Map<string, { amazon?: string; flipkart?: string; myntra?: string; verified: boolean }>()
     for (const lk of linkRes.data || []) {
       const entry = linksByProduct.get(lk.product_id) || { verified: false }
       if (lk.platform === 'Amazon') entry.amazon = lk.url
       if (lk.platform === 'Flipkart') entry.flipkart = lk.url
+      if (lk.platform === 'Myntra') entry.myntra = lk.url
       if (lk.is_verified !== false) entry.verified = true
       linksByProduct.set(lk.product_id, entry)
     }
@@ -228,7 +239,7 @@ export function getActiveCollections(collections: Collection[]): Collection[] {
 // -----------------------------------------------------------------------------
 export async function recordAffiliateClick(
   productId: string,
-  platform: 'Amazon' | 'Flipkart',
+  platform: 'Amazon' | 'Flipkart' | 'Myntra',
   source = 'product_detail',
 ): Promise<void> {
   // Prefer Vercel serverless endpoint when deployed
@@ -307,6 +318,7 @@ export interface AdminProfile {
   email: string
   displayName: string
   role: 'admin' | 'super_admin'
+  status?: 'active' | 'invited' | 'suspended'
 }
 
 export async function checkCurrentAdmin(): Promise<AdminProfile | null> {
@@ -322,13 +334,16 @@ export async function checkCurrentAdmin(): Promise<AdminProfile | null> {
       method: 'GET',
       headers: { Authorization: `Bearer ${session.access_token}` },
     })
-    if (res.ok) {
-      const json = (await res.json()) as { authorized?: boolean; admin?: AdminProfile }
-      if (json.authorized && json.admin) return json.admin
-      return null
-    }
-    if (res.status === 401 || res.status === 403) {
-      return null
+    const contentType = res.headers.get('content-type') || ''
+    if (contentType.includes('application/json')) {
+      if (res.ok) {
+        const json = (await res.json()) as { authorized?: boolean; admin?: AdminProfile }
+        if (json.authorized && json.admin) return json.admin
+        return null
+      }
+      if (res.status === 401 || res.status === 403) {
+        return null
+      }
     }
   } catch {
     // Local Vite dev server without /api serverless function — verify via RLS-protected query below
@@ -336,18 +351,21 @@ export async function checkCurrentAdmin(): Promise<AdminProfile | null> {
 
   const { data: adminRow, error } = await supabase
     .from('admin_users')
-    .select('id, user_id, email, display_name, role')
+    .select('*')
     .eq('user_id', user.id)
     .in('role', ['admin', 'super_admin'])
     .maybeSingle()
 
   if (error || !adminRow) return null
+  if (adminRow.status && adminRow.status === 'suspended') return null
+
   return {
     id: adminRow.id || adminRow.user_id,
     userId: adminRow.user_id,
     email: adminRow.email || user.email || '',
     displayName: adminRow.display_name || user.user_metadata?.display_name || 'Administrator',
     role: adminRow.role === 'super_admin' ? 'super_admin' : 'admin',
+    status: adminRow.status || 'active',
   }
 }
 
@@ -377,12 +395,17 @@ export interface ProductInput {
   images: string[]
   amazonUrl: string
   flipkartUrl: string
+  myntraUrl?: string
   stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock'
   featured: boolean
   isTrending: boolean
   isNewArrival: boolean
   popularityScore: number
   published: boolean
+  shortDescription?: string
+  sourceUrl?: string | null
+  sourcePlatform?: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other' | null
+  specifications?: Record<string, string>
 }
 
 export async function saveProduct(input: ProductInput): Promise<string> {
@@ -459,6 +482,10 @@ export async function saveProduct(input: ProductInput): Promise<string> {
     is_new_arrival: input.isNewArrival,
     popularity_score: Math.max(0, Math.round(Number(input.popularityScore) || 0)),
     published: input.published,
+    short_description: (input.shortDescription || '').trim(),
+    source_url: input.sourceUrl ? input.sourceUrl.trim() : null,
+    source_platform: input.sourcePlatform || null,
+    specifications: input.specifications || {},
   }
 
   let productId = input.id && UUID_RE.test(input.id) ? input.id : ''
@@ -503,6 +530,15 @@ export async function saveProduct(input: ProductInput): Promise<string> {
       product_id: productId,
       platform: 'Flipkart',
       url: input.flipkartUrl.trim(),
+      is_verified: true,
+      verified_at: new Date().toISOString(),
+    })
+  }
+  if (input.myntraUrl?.trim()) {
+    linksToInsert.push({
+      product_id: productId,
+      platform: 'Myntra',
+      url: input.myntraUrl.trim(),
       is_verified: true,
       verified_at: new Date().toISOString(),
     })
@@ -646,9 +682,220 @@ export async function fetchAffiliateClicks(days?: number): Promise<AffiliateClic
   return (data || []).map((row: any) => ({
     id: row.id,
     productId: row.product_id || null,
-    platform: row.platform === 'Flipkart' ? 'Flipkart' : 'Amazon',
+    platform:
+      row.platform === 'Flipkart'
+        ? 'Flipkart'
+        : row.platform === 'Myntra'
+          ? 'Myntra'
+          : 'Amazon',
     source: row.source || 'product_detail',
     referrer: row.referrer || null,
     clickedAt: row.clicked_at,
   }))
+}
+
+// -----------------------------------------------------------------------------
+// Duplicate Detection (for AI Product Importer & Publishing)
+// -----------------------------------------------------------------------------
+export async function checkDuplicateProducts(params: {
+  name?: string
+  sourceUrl?: string
+  affiliateUrl?: string
+  excludeId?: string
+}): Promise<DuplicateMatch[]> {
+  if (!supabase) return []
+  const matches: DuplicateMatch[] = []
+  const add = (m: DuplicateMatch) => {
+    if (params.excludeId && m.id === params.excludeId) return
+    if (!matches.some((x) => x.id === m.id)) matches.push(m)
+  }
+
+  try {
+    if (params.sourceUrl?.trim()) {
+      const { data } = await supabase
+        .from('products')
+        .select('id, name, slug, published')
+        .ilike('source_url', params.sourceUrl.trim())
+        .limit(5)
+      for (const r of data || []) {
+        add({ id: r.id, name: r.name, slug: r.slug || r.id, reason: 'Matching original URL', published: Boolean(r.published) })
+      }
+    }
+
+    if (params.affiliateUrl?.trim()) {
+      const { data: links } = await supabase
+        .from('affiliate_links')
+        .select('product_id')
+        .eq('url', params.affiliateUrl.trim())
+        .limit(5)
+      if (links && links.length > 0) {
+        const { data: prods } = await supabase
+          .from('products')
+          .select('id, name, slug, published')
+          .in('id', links.map((l: any) => l.product_id))
+        for (const p of prods || []) {
+          add({ id: p.id, name: p.name, slug: p.slug || p.id, reason: 'Matching affiliate URL', published: Boolean(p.published) })
+        }
+      }
+    }
+
+    if (params.name && params.name.trim().length >= 4) {
+      const cleanName = params.name.trim().slice(0, 36).replace(/[%_]/g, '')
+      const { data } = await supabase
+        .from('products')
+        .select('id, name, slug, published')
+        .ilike('name', `%${cleanName}%`)
+        .limit(5)
+      for (const r of data || []) {
+        add({ id: r.id, name: r.name, slug: r.slug || r.id, reason: 'Similar product title', published: Boolean(r.published) })
+      }
+    }
+  } catch {
+    // Gracefully skip optional columns if migration 005 isn't applied yet
+  }
+  return matches
+}
+
+// -----------------------------------------------------------------------------
+// Admin Activity Logs
+// -----------------------------------------------------------------------------
+export async function logAdminActivity(
+  admin: AdminProfile,
+  payload: {
+    action: string
+    entityType: string
+    entityId?: string | null
+    entityLabel?: string
+    details?: Record<string, unknown>
+  },
+): Promise<void> {
+  if (!supabase) return
+  try {
+    await supabase.from('admin_activity_logs').insert({
+      admin_user_id: admin.userId,
+      admin_name: admin.displayName,
+      admin_email: admin.email,
+      action: payload.action,
+      entity_type: payload.entityType,
+      entity_id: payload.entityId || null,
+      entity_label: payload.entityLabel || '',
+      details: payload.details || {},
+    })
+  } catch {
+    // Never fail user actions if audit table isn't migrated yet
+  }
+}
+
+export async function fetchActivityLogs(limit = 200): Promise<AdminActivityLog[]> {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('admin_activity_logs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw new Error(error.message)
+  return (data || []).map((row: any) => ({
+    id: row.id,
+    adminUserId: row.admin_user_id || null,
+    adminName: row.admin_name || 'Administrator',
+    adminEmail: row.admin_email || '',
+    action: row.action,
+    entityType: row.entity_type,
+    entityId: row.entity_id || null,
+    entityLabel: row.entity_label || '',
+    details: row.details && typeof row.details === 'object' ? row.details : {},
+    createdAt: row.created_at,
+  }))
+}
+
+// -----------------------------------------------------------------------------
+// Admin CRUD — Categories
+// -----------------------------------------------------------------------------
+export async function saveCategory(input: {
+  id?: string
+  name: string
+  slug?: string
+  parentGroup: string
+  description: string
+  bannerUrl?: string | null
+  sortOrder: number
+  isActive: boolean
+}): Promise<string> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const payload = {
+    name: input.name.trim(),
+    slug: input.slug?.trim() || slugify(input.name),
+    parent_group: input.parentGroup.trim() || 'General',
+    description: input.description.trim(),
+    banner_url: input.bannerUrl?.trim() || null,
+    sort_order: Math.round(input.sortOrder || 0),
+    is_active: input.isActive,
+  }
+  if (input.id && UUID_RE.test(input.id)) {
+    const { error } = await supabase.from('categories').update(payload).eq('id', input.id)
+    if (error) throw new Error(error.message)
+    return input.id
+  }
+  const { data, error } = await supabase.from('categories').insert(payload).select('id').single()
+  if (error) throw new Error(error.message)
+  return data.id
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { error } = await supabase.from('categories').delete().eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+// -----------------------------------------------------------------------------
+// Site Settings (Public Read, Active Admin Write)
+// -----------------------------------------------------------------------------
+export async function loadSiteSettings(): Promise<SiteSettings> {
+  if (!supabase || !isSupabaseConfigured) return DEFAULT_SITE_SETTINGS
+  try {
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('*')
+      .eq('id', 'default')
+      .maybeSingle()
+    if (error || !data) return DEFAULT_SITE_SETTINGS
+    return {
+      id: data.id,
+      announcementText: data.announcement_text || DEFAULT_SITE_SETTINGS.announcementText,
+      announcementLink: data.announcement_link || DEFAULT_SITE_SETTINGS.announcementLink,
+      heroKicker: data.hero_kicker || DEFAULT_SITE_SETTINGS.heroKicker,
+      heroTitle: data.hero_title || DEFAULT_SITE_SETTINGS.heroTitle,
+      heroDescription: data.hero_description || DEFAULT_SITE_SETTINGS.heroDescription,
+      heroImageUrl: data.hero_image_url || DEFAULT_SITE_SETTINGS.heroImageUrl,
+      affiliateDisclosure: data.affiliate_disclosure || DEFAULT_SITE_SETTINGS.affiliateDisclosure,
+      defaultAiTone:
+        data.default_ai_tone === 'editorial' || data.default_ai_tone === 'minimal'
+          ? data.default_ai_tone
+          : 'gen-z',
+      updatedAt: data.updated_at || undefined,
+    }
+  } catch {
+    return DEFAULT_SITE_SETTINGS
+  }
+}
+
+export async function saveSiteSettings(
+  settings: SiteSettings,
+  adminUserId?: string,
+): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { error } = await supabase.from('site_settings').upsert({
+    id: 'default',
+    announcement_text: settings.announcementText.trim(),
+    announcement_link: settings.announcementLink.trim() || '/festive',
+    hero_kicker: settings.heroKicker.trim(),
+    hero_title: settings.heroTitle,
+    hero_description: settings.heroDescription.trim(),
+    hero_image_url: settings.heroImageUrl.trim(),
+    affiliate_disclosure: settings.affiliateDisclosure.trim(),
+    default_ai_tone: settings.defaultAiTone,
+    updated_by: adminUserId || null,
+    updated_at: new Date().toISOString(),
+  })
+  if (error) throw new Error(error.message)
 }

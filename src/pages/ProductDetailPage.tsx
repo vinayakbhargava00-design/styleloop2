@@ -97,16 +97,26 @@ export function ProductDetailPage() {
   if (selectedSize) tryOnQuery.set('size', selectedSize)
   const tryOnPath = `/try-on/${product.slug || product.id}${tryOnQuery.toString() ? `?${tryOnQuery}` : ''}`
 
-  const handleAffiliateClick = (platform: 'Amazon' | 'Flipkart') => {
+  const handleAffiliateClick = (platform: 'Amazon' | 'Flipkart' | 'Myntra') => {
     void recordAffiliateClick(product.id, platform, 'product_detail')
     const url =
-      (platform === 'Amazon' ? product.amazonUrl : product.flipkartUrl) ||
-      getRetailerSearchUrl(product, platform)
+      (platform === 'Amazon'
+        ? product.amazonUrl
+        : platform === 'Myntra'
+          ? product.myntraUrl
+          : product.flipkartUrl) || getRetailerSearchUrl(product, platform)
     window.open(url, '_blank', 'noopener,noreferrer')
+    const hasLive = Boolean(
+      platform === 'Amazon'
+        ? product.amazonUrl
+        : platform === 'Myntra'
+          ? product.myntraUrl
+          : product.flipkartUrl,
+    )
     showToast(
-      (platform === 'Amazon' ? product.amazonUrl : product.flipkartUrl)
+      hasLive
         ? `Opening ${platform} affiliate link…`
-        : `Opening ${platform} search results (demo product)`,
+        : `Opening ${platform} search results`,
     )
   }
 
@@ -133,6 +143,7 @@ export function ProductDetailPage() {
 
   const hasAmazonAffiliate = Boolean(product.amazonUrl)
   const hasFlipkartAffiliate = Boolean(product.flipkartUrl)
+  const hasMyntraAffiliate = Boolean(product.myntraUrl)
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -369,6 +380,16 @@ export function ProductDetailPage() {
 
           {/* Affiliate Buy Buttons */}
           <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {hasMyntraAffiliate && (
+              <button
+                type="button"
+                onClick={() => handleAffiliateClick('Myntra')}
+                className="inline-flex h-12 items-center justify-center gap-2 bg-[#ff3f6c] px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-white transition hover:bg-[#e12e59] cursor-pointer sm:col-span-2"
+              >
+                Buy on Myntra
+                <ExternalLink size={14} />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleAffiliateClick('Amazon')}
@@ -389,9 +410,9 @@ export function ProductDetailPage() {
 
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-taupe">
             <ShieldCheck size={14} className="mt-0.5 shrink-0 text-champagne-deep" />
-            {hasAmazonAffiliate || hasFlipkartAffiliate
+            {hasAmazonAffiliate || hasFlipkartAffiliate || hasMyntraAffiliate
               ? 'Affiliate links are loaded directly from StyleLoop’s database. Qualifying purchases may earn a commission at no extra cost to you.'
-              : 'Retailer search links only — no affiliate URL is configured for this demo item yet. Add live Amazon/Flipkart URLs in /admin.'}
+              : 'Retailer search links only — no affiliate URL is configured for this demo item yet. Add live Amazon/Flipkart/Myntra URLs in /admin.'}
           </p>
 
           {/* Tags */}

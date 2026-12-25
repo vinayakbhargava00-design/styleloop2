@@ -36,6 +36,7 @@ const emptyForm = (): ProductInput => ({
   images: [],
   amazonUrl: '',
   flipkartUrl: '',
+  myntraUrl: '',
   stockStatus: 'in_stock',
   featured: false,
   isTrending: false,
@@ -86,6 +87,7 @@ export function ProductForm({
         images: editingProduct.images,
         amazonUrl: editingProduct.amazonUrl || '',
         flipkartUrl: editingProduct.flipkartUrl || '',
+        myntraUrl: editingProduct.myntraUrl || '',
         stockStatus: editingProduct.stockStatus,
         featured: editingProduct.featured,
         isTrending: editingProduct.isTrending,
@@ -501,14 +503,14 @@ export function ProductForm({
       </section>
 
       {/* Affiliate Links */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <label className="block text-[10px] uppercase tracking-[0.14em] text-taupe">
           Amazon Affiliate URL
           <input
             type="url"
             value={form.amazonUrl}
             onChange={(e) => setForm({ ...form, amazonUrl: e.target.value })}
-            placeholder="https://www.amazon.in/dp/…"
+            placeholder="https://link.amazon/..."
             className="mt-1 h-10 w-full border border-line bg-cream px-3 text-xs text-ink focus:border-ink focus:outline-none"
           />
         </label>
@@ -519,6 +521,16 @@ export function ProductForm({
             value={form.flipkartUrl}
             onChange={(e) => setForm({ ...form, flipkartUrl: e.target.value })}
             placeholder="https://www.flipkart.com/…"
+            className="mt-1 h-10 w-full border border-line bg-cream px-3 text-xs text-ink focus:border-ink focus:outline-none"
+          />
+        </label>
+        <label className="block text-[10px] uppercase tracking-[0.14em] text-taupe">
+          Myntra Affiliate URL
+          <input
+            type="url"
+            value={form.myntraUrl || ''}
+            onChange={(e) => setForm({ ...form, myntraUrl: e.target.value })}
+            placeholder="https://myntr.it/..."
             className="mt-1 h-10 w-full border border-line bg-cream px-3 text-xs text-ink focus:border-ink focus:outline-none"
           />
         </label>

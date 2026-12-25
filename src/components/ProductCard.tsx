@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, Star } from 'lucide-react'
+import { ExternalLink, Heart, Star } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
+import { recordAffiliateClick } from '../lib/catalog'
 import { formatRupee, getSwatchColor, getVerifiedDiscountPercent } from '../lib/format'
 import type { Product } from '../types'
 import { EditorialImage } from './EditorialImage'
@@ -9,9 +10,10 @@ import { EditorialImage } from './EditorialImage'
 interface ProductCardProps {
   product: Product
   compact?: boolean
+  previewOnly?: boolean
 }
 
-export function ProductCard({ product, compact = false }: ProductCardProps) {
+export function ProductCard({ product, compact = false, previewOnly = false }: ProductCardProps) {
   const { isWishlisted, toggleWishlist } = useStore()
   const wished = isWishlisted(product.id)
   const [hovered, setHovered] = useState(false)
@@ -24,6 +26,23 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
   const activeImg =
     hovered && product.images.length > 1 ? product.images[1] : product.images[0]
 
+  const primaryAffiliateUrl = product.amazonUrl || product.myntraUrl || product.flipkartUrl || null
+  const primaryPlatform: 'Amazon' | 'Flipkart' | 'Myntra' = product.amazonUrl
+    ? 'Amazon'
+    : product.myntraUrl
+      ? 'Myntra'
+      : 'Flipkart'
+
+  const handleShopNow = (e: React.MouseEvent) => {
+    if (previewOnly) {
+      e.preventDefault()
+      return
+    }
+    if (primaryAffiliateUrl) {
+      void recordAffiliateClick(product.id, primaryPlatform, 'product_card')
+    }
+  }
+
   return (
     <article
       className="group relative flex flex-col"
@@ -32,7 +51,8 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
     >
       <div className="relative overflow-hidden bg-sand">
         <Link
-          to={`/product/${product.slug || product.id}`}
+          to={previewOnly ? '#' : `/product/${product.slug || product.id}`}
+          onClick={previewOnly ? (e) => e.preventDefault() : undefined}
           className="block aspect-[3/4] overflow-hidden"
         >
           <EditorialImage
@@ -67,32 +87,36 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
         </div>
 
         {/* Wishlist Toggle */}
-        <button
-          type="button"
-          onClick={() => toggleWishlist(product.id)}
-          aria-pressed={wished}
-          aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-ivory/90 backdrop-blur-sm transition hover:scale-105 cursor-pointer ${
-            wished ? 'text-[#9b2d2d]' : 'text-ink'
-          }`}
-        >
-          <Heart size={16} fill={wished ? 'currentColor' : 'none'} />
-        </button>
+        {!previewOnly && (
+          <button
+            type="button"
+            onClick={() => toggleWishlist(product.id)}
+            aria-pressed={wished}
+            aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+            className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-ivory/90 backdrop-blur-sm transition hover:scale-105 cursor-pointer ${
+              wished ? 'text-[#9b2d2d]' : 'text-ink'
+            }`}
+          >
+            <Heart size={16} fill={wished ? 'currentColor' : 'none'} />
+          </button>
+        )}
 
         {/* Subtle Hover Action */}
-        <Link
-          to={`/try-on/${product.slug || product.id}`}
-          className="absolute inset-x-2.5 bottom-2.5 hidden translate-y-2 bg-ivory/95 py-2 text-center text-[10px] font-medium uppercase tracking-[0.16em] text-ink opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:block"
-        >
-          Try This Outfit
-        </Link>
+        {!previewOnly && (
+          <Link
+            to={`/try-on/${product.slug || product.id}`}
+            className="absolute inset-x-2.5 bottom-2.5 hidden translate-y-2 bg-ivory/95 py-2 text-center text-[10px] font-medium uppercase tracking-[0.16em] text-ink opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:block"
+          >
+            Try This Outfit
+          </Link>
+        )}
       </div>
 
       {/* Product Meta */}
-      <div className={compact ? 'pt-2.5' : 'pt-3.5'}>
+      <div className={`flex flex-1 flex-col ${compact ? 'pt-2.5' : 'pt-3.5'}`}>
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[10px] uppercase tracking-[0.16em] text-taupe">
-            {product.brand}
+            {product.brand || 'StyleLoop'}
           </p>
           {product.rating > 0 && (
             <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-ink">
@@ -102,15 +126,20 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
           )}
         </div>
 
-        <Link to={`/product/${product.slug || product.id}`}>
+        <Link
+          to={previewOnly ? '#' : `/product/${product.slug || product.id}`}
+          onClick={previewOnly ? (e) => e.preventDefault() : undefined}
+        >
           <h3 className={`mt-1 font-display leading-snug text-ink transition-colors group-hover:text-champagne-deep ${compact ? 'text-[17px]' : 'text-[19px]'}`}>
             {product.name}
           </h3>
         </Link>
 
         <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-          <strong className="text-sm font-medium text-ink">{formatRupee(product.price)}</strong>
-          {product.originalPrice && product.originalPrice > product.price && (
+          <strong className="text-sm font-medium text-ink">
+            {product.price > 0 ? formatRupee(product.price) : 'Price TBC'}
+          </strong>
+          {product.originalPrice && product.originalPrice > product.price && verifiedPct !== null && (
             <s className="text-xs text-taupe">{formatRupee(product.originalPrice)}</s>
           )}
           {verifiedPct !== null && (
@@ -130,6 +159,31 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
             ))}
             {product.colours.length > 4 && (
               <span className="text-[10px] text-taupe">+{product.colours.length - 4}</span>
+            )}
+          </div>
+        )}
+
+        {/* Shop Now CTA — redirects directly to affiliate URL when configured */}
+        {!compact && (
+          <div className="mt-auto pt-3">
+            {primaryAffiliateUrl ? (
+              <a
+                href={primaryAffiliateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleShopNow}
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 border border-ink bg-ink text-[10px] font-medium uppercase tracking-[0.16em] text-ivory transition hover:bg-espresso"
+              >
+                Shop Now <ExternalLink size={12} />
+              </a>
+            ) : (
+              <Link
+                to={previewOnly ? '#' : `/product/${product.slug || product.id}`}
+                onClick={previewOnly ? (e) => e.preventDefault() : undefined}
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 border border-line bg-ivory text-[10px] font-medium uppercase tracking-[0.16em] text-ink transition hover:border-ink"
+              >
+                Shop Now
+              </Link>
             )}
           </div>
         )}

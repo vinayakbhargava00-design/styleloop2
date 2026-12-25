@@ -68,10 +68,106 @@ export interface Product {
   published: boolean
   amazonUrl?: string | null
   flipkartUrl?: string | null
+  myntraUrl?: string | null
   affiliateVerified?: boolean
   createdAt: string
   updatedAt?: string
   demoOnly?: boolean
+  shortDescription?: string
+  sourceUrl?: string | null
+  sourcePlatform?: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other' | null
+  specifications?: Record<string, string>
+}
+
+export interface AdminMember {
+  id: string
+  userId: string
+  email: string
+  displayName: string
+  role: 'admin' | 'super_admin'
+  status: 'active' | 'invited' | 'suspended'
+  invitedBy?: string | null
+  createdAt: string
+  lastLoginAt?: string | null
+  emailConfirmed?: boolean
+}
+
+export interface AdminActivityLog {
+  id: string
+  adminUserId?: string | null
+  adminName: string
+  adminEmail: string
+  action: string
+  entityType: string
+  entityId?: string | null
+  entityLabel: string
+  details: Record<string, unknown>
+  createdAt: string
+}
+
+export interface SiteSettings {
+  id: string
+  announcementText: string
+  announcementLink: string
+  heroKicker: string
+  heroTitle: string
+  heroDescription: string
+  heroImageUrl: string
+  affiliateDisclosure: string
+  defaultAiTone: 'gen-z' | 'editorial' | 'minimal'
+  updatedAt?: string
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  id: 'default',
+  announcementText: 'Festive Season Edit Now Live — Curated Diwali, Wedding & Occasion Wear',
+  announcementLink: '/festive',
+  heroKicker: 'Curated Fashion Discovery · V2',
+  heroTitle: 'Your Style.\nYour Budget.',
+  heroDescription:
+    'Editorial contemporary fashion, heritage Indian ethnic wear, and refined daily essentials curated from trusted retailers with transparent pricing.',
+  heroImageUrl:
+    'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90',
+  affiliateDisclosure:
+    'Qualifying purchases made through affiliate links may earn StyleLoop a commission at no extra cost to you.',
+  defaultAiTone: 'gen-z',
+}
+
+export interface DuplicateMatch {
+  id: string
+  name: string
+  slug: string
+  reason: string
+  published: boolean
+}
+
+export interface ImportedProductResult {
+  extracted: {
+    title: string
+    images: string[]
+    price: number | null
+    originalPrice: number | null
+    discountVerified: boolean
+    category: string
+    subcategory: string
+    description: string
+    shortDescription: string
+    specifications: Record<string, string>
+    sizes: string[]
+    colours: string[]
+    tags: string[]
+    brand: string
+    audience: Audience
+    platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'Other'
+  }
+  seoTitle: string
+  affiliateUrl: string
+  productUrl: string
+  sourceMethod: 'public_metadata' | 'manual_fallback'
+  aiSource: 'gemini' | 'openai' | 'template'
+  missingFields: string[]
+  warnings: string[]
+  duplicates: DuplicateMatch[]
 }
 
 export interface Collection {
@@ -107,7 +203,7 @@ export interface Review {
 export interface AffiliateClick {
   id: string
   productId: string | null
-  platform: 'Amazon' | 'Flipkart'
+  platform: 'Amazon' | 'Flipkart' | 'Myntra'
   source: string
   referrer?: string | null
   clickedAt: string

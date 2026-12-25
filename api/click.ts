@@ -19,10 +19,15 @@ const ALLOWED_REDIRECT_HOSTS = [
   'www.amazon.in',
   'amzn.to',
   'amzn.in',
+  'link.amazon',
   'flipkart.com',
   'www.flipkart.com',
   'fkrt.it',
   'dl.flipkart.com',
+  'myntra.com',
+  'www.myntra.com',
+  'myntr.it',
+  'trackingv3.linkredirect.in',
 ]
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -68,8 +73,8 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     fallbackUrl = String(Array.isArray(q.fallback) ? q.fallback[0] : q.fallback || '')
   }
 
-  if (platform !== 'Amazon' && platform !== 'Flipkart') {
-    return res.status(400).json({ error: 'Invalid platform. Expected Amazon or Flipkart.' })
+  if (platform !== 'Amazon' && platform !== 'Flipkart' && platform !== 'Myntra') {
+    return res.status(400).json({ error: 'Invalid platform. Expected Amazon, Flipkart, or Myntra.' })
   }
 
   const validProductUuid = UUID_RE.test(productId) ? productId : null

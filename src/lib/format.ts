@@ -80,8 +80,14 @@ export function formatShortDate(iso?: string | null): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-export function getRetailerSearchUrl(product: Product, platform: 'Amazon' | 'Flipkart'): string {
+export function getRetailerSearchUrl(
+  product: Product,
+  platform: 'Amazon' | 'Flipkart' | 'Myntra',
+): string {
   const query = encodeURIComponent(`${product.brand} ${product.name}`.trim())
+  if (platform === 'Myntra') {
+    return `https://www.myntra.com/${encodeURIComponent(`${product.brand} ${product.name}`.trim().toLowerCase().replace(/\s+/g, '-'))}`
+  }
   return platform === 'Amazon'
     ? `https://www.amazon.in/s?k=${query}`
     : `https://www.flipkart.com/search?q=${query}`

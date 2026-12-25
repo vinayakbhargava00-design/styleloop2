@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { getActiveCollections, loadCatalog } from '../lib/catalog'
+import { getActiveCollections, loadCatalog, loadSiteSettings } from '../lib/catalog'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
-import type { Brand, Category, Collection, Product, Review } from '../types'
+import { DEFAULT_SITE_SETTINGS, type Brand, type Category, type Collection, type Product, type Review, type SiteSettings } from '../types'
 
 interface ToastItem {
   id: number
@@ -16,6 +16,7 @@ interface StoreContextValue {
   collections: Collection[]
   activeCollections: Collection[]
   reviews: Review[]
+  siteSettings: SiteSettings
   catalogSource: 'supabase' | 'demo'
   catalogWarning?: string
   loading: boolean
@@ -39,6 +40,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [brands, setBrands] = useState<Brand[]>([])
   const [collections, setCollections] = useState<Collection[]>([])
   const [reviews, setReviews] = useState<Review[]>([])
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS)
   const [catalogSource, setCatalogSource] = useState<'supabase' | 'demo'>('demo')
   const [catalogWarning, setCatalogWarning] = useState<string | undefined>(undefined)
   const [loading, setLoading] = useState(true)
@@ -69,12 +71,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const refreshCatalog = useCallback(async () => {
     setLoading(true)
-    const snap = await loadCatalog()
+    const [snap, settings] = await Promise.all([loadCatalog(), loadSiteSettings()])
     setProducts(snap.products)
     setCategories(snap.categories)
     setBrands(snap.brands)
     setCollections(snap.collections)
     setReviews(snap.reviews)
+    setSiteSettings(settings)
     setCatalogSource(snap.source)
     setCatalogWarning(snap.warning)
     setLoading(false)
@@ -154,6 +157,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       collections,
       activeCollections,
       reviews,
+      siteSettings,
       catalogSource,
       catalogWarning,
       loading,
@@ -173,6 +177,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       collections,
       activeCollections,
       reviews,
+      siteSettings,
       catalogSource,
       catalogWarning,
       loading,
