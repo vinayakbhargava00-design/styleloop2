@@ -146,10 +146,10 @@ export function WomenPage() {
                     alt={sec.label}
                     className="h-full w-full transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-3 text-ivory">
-                    <p className="font-display text-lg leading-tight">{sec.label}</p>
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-champagne">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                    <p className="font-display text-xl uppercase leading-tight">{sec.label}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#CCFF00]">
                       {countsBySlug.get(sec.slug) || 0} pieces
                     </p>
                   </div>
@@ -265,10 +265,10 @@ export function TraditionalPage() {
                     alt={cat.label}
                     className="h-full w-full transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-3 text-ivory">
-                    <p className="font-display text-lg leading-tight">{cat.label}</p>
-                    <p className="mt-0.5 text-[10px] text-champagne line-clamp-1">{cat.subtitle}</p>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                    <p className="font-display text-xl uppercase leading-tight">{cat.label}</p>
+                    <p className="mt-0.5 text-[10px] text-[#CCFF00] line-clamp-1">{cat.subtitle}</p>
                   </div>
                 </button>
               ))}
@@ -298,19 +298,21 @@ export function FestivePage() {
 
   return (
     <main className="min-h-[60vh]">
-      <section className="relative overflow-hidden bg-ink text-ivory">
+      <section className="relative overflow-hidden bg-[#0B0B0D] text-white">
         <img
           src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1800&q=85"
           alt="Festive Offers"
           className="absolute inset-0 h-full w-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/45 to-[#0B0B0D]/25" />
         <div className="relative mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-          <p className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-champagne">
+          <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#CCFF00]">
             <Sparkles size={13} /> Active Campaigns Only
           </p>
-          <h1 className="mt-3 font-display text-5xl sm:text-6xl lg:text-7xl">Festive Offers</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
+          <h1 className="mt-3 font-display text-5xl uppercase sm:text-6xl lg:text-7xl">
+            Festive Offers
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-200 sm:text-base">
             Curated seasonal edits for Diwali, Wedding Season, Festive Ethnic Wear, Party Wear, and
             Special Occasions. Expired promotions are automatically removed. Discounts are labeled
             only when verified.
@@ -319,10 +321,10 @@ export function FestivePage() {
             <button
               type="button"
               onClick={() => setSelectedSlug('all')}
-              className={`shrink-0 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] cursor-pointer ${
                 selectedSlug === 'all'
-                  ? 'border-champagne bg-champagne text-ink'
-                  : 'border-ivory/40 bg-transparent text-ivory hover:border-ivory'
+                  ? 'border-[#CCFF00] bg-[#CCFF00] text-[#0B0B0D]'
+                  : 'border-white/35 bg-transparent text-white hover:border-[#CCFF00]'
               }`}
             >
               All Active ({festiveCampaigns.length})
@@ -332,10 +334,10 @@ export function FestivePage() {
                 key={col.id}
                 type="button"
                 onClick={() => setSelectedSlug(col.slug)}
-                className={`shrink-0 border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
+                className={`shrink-0 rounded-full border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] cursor-pointer ${
                   selectedSlug === col.slug
-                    ? 'border-champagne bg-champagne text-ink'
-                    : 'border-ivory/40 bg-transparent text-ivory hover:border-ivory'
+                    ? 'border-[#CCFF00] bg-[#CCFF00] text-[#0B0B0D]'
+                    : 'border-white/35 bg-transparent text-white hover:border-[#CCFF00]'
                 }`}
               >
                 {col.title}
@@ -376,7 +378,7 @@ export function FestivePage() {
                       className="h-full w-full"
                     />
                     {campaign.discountVerified && campaign.verifiedDiscount && (
-                      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 bg-ink px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory">
+                      <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0B0B0D]">
                         <Tag size={12} /> {campaign.verifiedDiscount}% Verified Offer
                       </span>
                     )}

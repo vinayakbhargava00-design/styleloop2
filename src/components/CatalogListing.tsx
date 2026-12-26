@@ -108,20 +108,22 @@ export function CatalogListing({
     <main className="min-h-[60vh]">
       {/* Section Banner */}
       {bannerImage ? (
-        <section className="relative overflow-hidden bg-ink">
+        <section className="relative overflow-hidden bg-[#0B0B0D]">
           <img
             src={bannerImage}
             alt={title}
             className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/40 to-ink/25" />
-          <div className="relative mx-auto flex min-h-[260px] max-w-[1360px] flex-col justify-end px-5 py-12 text-ivory sm:min-h-[300px] sm:px-8 lg:px-10">
-            <p className="text-[10px] uppercase tracking-[0.26em] text-champagne">{kicker}</p>
-            <h1 className="mt-2 font-display text-4xl tracking-wide sm:text-5xl lg:text-6xl">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/45 to-[#0B0B0D]/25" />
+          <div className="relative mx-auto flex min-h-[260px] max-w-[1360px] flex-col justify-end px-5 py-12 text-white sm:min-h-[300px] sm:px-8 lg:px-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#CCFF00]">
+              {kicker}
+            </p>
+            <h1 className="mt-2 font-display text-5xl uppercase tracking-wide text-white sm:text-6xl lg:text-7xl">
               {title}
             </h1>
             {description && (
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-200 sm:text-base">
                 {description}
               </p>
             )}
@@ -129,8 +131,12 @@ export function CatalogListing({
         </section>
       ) : (
         <section className="border-b border-line bg-ivory px-5 py-12 text-center sm:py-16">
-          <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">{kicker}</p>
-          <h1 className="mt-2 font-display text-4xl text-ink sm:text-5xl lg:text-6xl">{title}</h1>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#CCFF00]">
+            {kicker}
+          </p>
+          <h1 className="mt-2 font-display text-5xl uppercase tracking-wide text-ink sm:text-6xl lg:text-7xl">
+            {title}
+          </h1>
           {description && (
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-taupe">
               {description}

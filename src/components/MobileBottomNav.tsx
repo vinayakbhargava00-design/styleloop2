@@ -19,7 +19,6 @@ export function MobileBottomNav() {
   const { pathname } = useLocation()
   const { wishlist } = useStore()
 
-  // Keep admin workspace distraction-free without storefront bottom bar
   if (pathname.startsWith('/admin')) return null
 
   const items = [
@@ -42,7 +41,7 @@ export function MobileBottomNav() {
       active: pathname.startsWith('/try-on'),
     },
     {
-      label: 'Wishlist',
+      label: 'Saved',
       to: '/wishlist',
       icon: Heart,
       active: pathname === '/wishlist',
@@ -59,7 +58,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md shadow-[0_-4px_20px_rgba(23,23,23,0.06)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#121215]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md shadow-[0_-6px_24px_rgba(0,0,0,0.55)] lg:hidden"
     >
       <ul className="grid grid-cols-5">
         {items.map(({ label, to, icon: Icon, active, badge }) => (
@@ -68,19 +67,19 @@ export function MobileBottomNav() {
               to={to}
               aria-current={active ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] tracking-[0.06em] transition-colors ${
-                active ? 'font-medium text-ink' : 'text-taupe hover:text-ink'
+                active ? 'font-semibold text-[#CCFF00]' : 'text-zinc-400 hover:text-white'
               }`}
             >
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 h-[2px] w-7 rounded-full bg-burgundy"
+                  className="absolute top-0 h-[2px] w-7 rounded-full bg-[#CCFF00]"
                 />
               )}
               <span className="relative">
-                <Icon size={18} strokeWidth={active ? 2.2 : 1.75} />
+                <Icon size={18} strokeWidth={active ? 2.25 : 1.75} />
                 {badge !== undefined && badge > 0 && (
-                  <span className="absolute -right-2 -top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-burgundy px-1 text-[8px] font-semibold text-ivory">
+                  <span className="absolute -right-2 -top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[#CCFF00] px-1 text-[8px] font-bold text-[#0B0B0D]">
                     {badge}
                   </span>
                 )}

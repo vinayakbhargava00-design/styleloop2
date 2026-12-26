@@ -10,9 +10,9 @@
       />
     </mask>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#171717" />
-  <rect x="3.5" y="3.5" width="57" height="57" rx="11" stroke="#702B3B" strokeWidth="1.4" />
-  <g transform="translate(6.4 6.4) scale(0.8)" stroke="#F7F5F0" strokeLinecap="butt" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0B0B0D" />
+  <rect x="3.5" y="3.5" width="57" height="57" rx="11" stroke="#CCFF00" strokeWidth="1.5" />
+  <g transform="translate(6.4 6.4) scale(0.8)" stroke="#FFFFFF" strokeLinecap="butt" fill="none">
     <g mask="url(#sl-fav-weave)">
       <path d="M 37 12.6 V 51.5" strokeWidth="4.6" />
       <path d="M 34.7 49.4 H 53.5" strokeWidth="4.2" />

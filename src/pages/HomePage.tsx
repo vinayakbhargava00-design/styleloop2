@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, ChevronRight, ShieldCheck, Sparkles, Tag, Wand2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, Sparkles, Tag, Wand2, Zap } from 'lucide-react'
 import { EditorialImage } from '../components/EditorialImage'
 import { ProductCard } from '../components/ProductCard'
 import { SearchAutocomplete } from '../components/SearchAutocomplete'
@@ -8,47 +8,46 @@ import { isTraditionalProduct } from '../lib/filterSort'
 import { formatShortDate, getDaysRemaining, getVerifiedDiscountPercent } from '../lib/format'
 import type { Product } from '../types'
 
-const V3_HERO_IMG =
-  'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1800&q=90'
+const DARK_HERO_IMG =
+  'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1800&q=90'
 const LEGACY_V2_HERO_IMG =
   'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90'
+const LEGACY_V3_HERO_IMG =
+  'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1800&q=90'
 
-const CATEGORY_CARDS = [
+const BENTO_TOP = [
   {
     name: 'Women',
     to: '/women',
-    subtitle: 'Western & Ethnic',
-    img: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=85',
+    subtitle: 'WESTERN & ETHNIC',
+    img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85',
   },
   {
     name: 'Men',
     to: '/men',
-    subtitle: 'Tailored & Street',
-    img: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85',
+    subtitle: 'STREETWEAR & ESSENTIALS',
+    img: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=85',
   },
+]
+
+const BENTO_BOTTOM = [
   {
-    name: 'Traditional',
+    name: 'Ethnic',
     to: '/traditional',
-    subtitle: 'Sarees & Kurtas',
+    subtitle: 'SAREES, KURTAS & BRIDAL',
     img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
   },
   {
     name: 'Sneakers',
     to: '/sneakers',
-    subtitle: 'Court & Retro',
-    img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85',
+    subtitle: 'COURT & RETRO RUNNERS',
+    img: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=900&q=85',
   },
   {
     name: 'Accessories',
     to: '/accessories',
-    subtitle: 'Bags & Timepieces',
+    subtitle: 'BAGS & STREETWEAR GEAR',
     img: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85',
-  },
-  {
-    name: 'Festive',
-    to: '/festive',
-    subtitle: 'Seasonal Edits',
-    img: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&q=85',
   },
 ]
 
@@ -79,7 +78,7 @@ const STYLE_EDITS = [
     tag: 'Campus Rotation',
     description: 'Layerable hoodies, breathable polos, and daily canvas totes.',
     to: '/search?q=college',
-    img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85',
+    img: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=900&q=85',
   },
   {
     title: 'Traditional Looks',
@@ -149,7 +148,6 @@ export function HomePage() {
     return b.rating - a.rating
   }
 
-  // Deduplicate products across homepage showcase bands so shoppers see distinct pieces as they scroll.
   const usedIds = new Set<string>()
   const pickUnique = (pool: Product[], count: number): Product[] => {
     const sorted = [...pool].sort(rankShowcase)
@@ -165,7 +163,7 @@ export function HomePage() {
     return chosen
   }
 
-  // 1. What's Trending: balanced Women + Men/Unisex real picks
+  // 1. Trending Now: real high-converting picks
   const trendingPool = showcaseReady.filter((p) => p.isTrending || p.featured)
   const trendingWomen = pickUnique(
     trendingPool.filter((p) => p.audience === 'Women'),
@@ -193,7 +191,7 @@ export function HomePage() {
     4,
   )
 
-  // 3. Traditional Heritage Showcase (strictly ethnic / traditional silhouettes)
+  // 3. Traditional Collection
   const traditionalHighlights = pickUnique(
     showcaseReady.filter((p) => isTraditionalProduct(p)),
     4,
@@ -206,63 +204,56 @@ export function HomePage() {
   const daysLeft = featuredCampaign ? getDaysRemaining(featuredCampaign.endsAt) : null
 
   const heroSrc =
-    siteSettings.heroImageUrl && siteSettings.heroImageUrl !== LEGACY_V2_HERO_IMG
+    siteSettings.heroImageUrl &&
+    siteSettings.heroImageUrl !== LEGACY_V2_HERO_IMG &&
+    siteSettings.heroImageUrl !== LEGACY_V3_HERO_IMG
       ? siteSettings.heroImageUrl
-      : V3_HERO_IMG
-  const heroTitle =
-    siteSettings.heroTitle && siteSettings.heroTitle !== 'Your Style.\nYour Budget.'
-      ? siteSettings.heroTitle
-      : 'Style that speaks.\nPrices that make sense.'
-  const heroDescription =
-    siteSettings.heroDescription && !siteSettings.heroDescription.includes('Editorial contemporary')
-      ? siteSettings.heroDescription
-      : 'Discover handpicked fashion, trending outfits and everyday essentials without overspending.'
-  const heroKicker =
-    siteSettings.heroKicker && !siteSettings.heroKicker.includes('V2')
-      ? siteSettings.heroKicker
-      : 'STYLELOOP EDITION · CURATED DISCOVERY'
+      : DARK_HERO_IMG
 
   return (
     <main>
-      {/* Editorial Fashion Magazine Hero */}
-      <section className="relative overflow-hidden bg-ink text-ivory">
+      {/* Dark Streetwear Editorial Hero */}
+      <section className="relative overflow-hidden bg-[#0B0B0D] text-white">
         <img
           src={heroSrc}
-          alt="STYLELOOP editorial fashion cover"
+          alt="STYLELOOP streetwear & ethnic fashion editorial hero"
           fetchPriority="high"
           decoding="sync"
-          className="absolute inset-0 h-full w-full object-cover object-[62%_20%] sm:object-[58%_22%]"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_18%] sm:object-[64%_20%]"
         />
-        <div className="hero-scrim absolute inset-0 bg-gradient-to-r from-[#171717]/90 via-[#171717]/55 to-[#171717]/15" />
-        <div className="relative mx-auto flex min-h-[600px] max-w-[1440px] flex-col justify-end px-5 pb-16 pt-24 sm:px-8 lg:min-h-[760px] lg:justify-center lg:px-12 lg:py-24">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0D]/95 via-[#0B0B0D]/75 to-[#0B0B0D]/25" />
+        <div className="relative mx-auto flex min-h-[580px] max-w-[1440px] flex-col justify-center px-5 py-14 sm:px-8 lg:min-h-[690px] lg:px-12 lg:py-20">
           <div className="max-w-2xl animate-fade-up">
-            <p className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.3em] text-champagne">
-              <span className="h-[1px] w-6 bg-burgundy inline-block" aria-hidden="true" />
-              {heroKicker}
+            <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-zinc-400">
+              CURATED FASHION DISCOVERY · V3
             </p>
-            <h1 className="mt-5 whitespace-pre-line font-display text-[46px] leading-[0.94] tracking-tight text-ivory sm:text-[68px] lg:text-[84px]">
-              {heroTitle}
+            <h1 className="mt-3 font-display text-[60px] uppercase leading-[0.88] tracking-[0.02em] text-white sm:text-[78px] lg:text-[94px]">
+              Your Style.
+              <br />
+              Your Budget.
             </h1>
-            <p className="mt-6 max-w-lg text-sm leading-relaxed text-cream/85 sm:text-base">
-              {heroDescription}
+            <p className="mt-5 max-w-lg text-sm leading-relaxed text-zinc-300 sm:text-base">
+              Editorial contemporary fashion, heritage Indian ethnic wear, and daily streetwear
+              curated from trusted retailers with verified transparent pricing.
             </p>
 
-            <div className="mt-7 max-w-lg text-ink">
+            {/* Dark Pill Search + Quick-Tag Chips */}
+            <div className="mt-6 max-w-lg">
               <SearchAutocomplete
                 variant="pill"
                 placeholder="Try 'oversized tee', 'saree', 'sneakers', 'kurta'..."
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 {[
-                  { label: 'Sarees', q: 'sarees' },
-                  { label: 'Kurtas', q: 'kurtas' },
-                  { label: 'Sneakers', q: 'sneakers' },
                   { label: 'Oversized Tees', q: 'oversized' },
+                  { label: 'Sneakers', q: 'sneakers' },
+                  { label: 'Sarees', q: 'sarees' },
+                  { label: 'Cargoes', q: 'cargo' },
                 ].map((chip) => (
                   <Link
                     key={chip.label}
                     to={`/search?q=${encodeURIComponent(chip.q)}`}
-                    className="rounded-full border border-ivory/35 bg-ivory/15 px-3.5 py-1 text-[11px] text-ivory backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
+                    className="rounded-full border border-white/15 bg-[#18181B]/90 px-3.5 py-1 text-[11px] text-zinc-200 backdrop-blur-sm transition hover:border-[#CCFF00] hover:text-[#CCFF00]"
                   >
                     {chip.label}
                   </Link>
@@ -270,141 +261,152 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap gap-3.5">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/shop"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-ivory px-7 text-[11px] font-medium uppercase tracking-[0.16em] text-ink transition hover:bg-burgundy hover:text-ivory"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#CCFF00] px-6 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B0B0D] transition hover:bg-[#d8ff3b]"
               >
-                Explore Collection <ArrowRight size={15} />
+                Explore Drops <ArrowRight size={15} />
               </Link>
               <Link
-                to="/trending"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-ivory/75 bg-ink/25 px-7 text-[11px] font-medium uppercase tracking-[0.16em] text-ivory backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
+                to="/traditional"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/35 bg-black/45 px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm transition hover:border-[#CCFF00] hover:text-[#CCFF00]"
               >
-                Discover Trends
+                Traditional Edit <ArrowRight size={15} />
               </Link>
             </div>
-          </div>
-
-          <div className="mt-10 hidden items-center gap-6 text-[10px] uppercase tracking-[0.22em] text-cream/65 lg:flex">
-            <span>Verified Affiliate Links</span>
-            <span aria-hidden="true">·</span>
-            <span>Smart Prices From ₹249</span>
-            <span aria-hidden="true">·</span>
-            <span>Zero Fake Reviews</span>
           </div>
         </div>
       </section>
 
-      {/* Rounded Value Proposition Cards */}
-      <section className="border-b border-line bg-cream/70 px-4 py-6 sm:px-6 lg:px-10">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
+      {/* Value Proposition Strip */}
+      <section className="border-y border-white/10 bg-[#121215] px-4 py-4 sm:px-6 lg:px-10">
+        <div className="no-scrollbar mx-auto flex max-w-[1440px] gap-2.5 overflow-x-auto sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible">
           {[
-            {
-              icon: ShieldCheck,
-              title: 'Verified Pricing Only',
-              text: 'Discounts and original MRPs are labeled verified only after live retailer confirmation.',
-            },
-            {
-              icon: Sparkles,
-              title: 'Smart Typo-Tolerant Search',
-              text: 'Find kurtas, sarees, oversized tees, and sneakers across Amazon, Myntra & AJIO.',
-            },
-            {
-              icon: Wand2,
-              title: 'Prompt-Based Try-On',
-              text: 'Download clean garment references and copy tailored styling prompts with zero photo uploads.',
-            },
-          ].map(({ icon: Icon, title, text }) => (
+            { icon: CheckCircle2, label: 'VERIFIED DISCOUNTS ONLY' },
+            { icon: Zap, label: 'SMART TYPO-TOLERANT SEARCH' },
+            { icon: Sparkles, label: 'PROMPT-BASED TRY-ON' },
+          ].map(({ icon: Icon, label }) => (
             <div
-              key={title}
-              className="flex items-start gap-3.5 rounded-xl border border-line bg-ivory px-5 py-4 shadow-[0_2px_10px_rgba(23,23,23,0.03)]"
+              key={label}
+              className="flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#19191D] px-4 py-2.5 text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-200"
             >
-              <Icon size={18} className="mt-0.5 shrink-0 text-burgundy" />
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-ink">{title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-taupe">{text}</p>
-              </div>
+              <Icon size={14} className="shrink-0 text-[#CCFF00]" />
+              <span>{label}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Shop By Category — Tall Editorial Cards + Mobile Horizontal Scroll */}
-      <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-22">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* THE EDIT — SHOP BY CATEGORY (2-on-top + 3-below Bento Grid) */}
+      <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10 lg:py-18">
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">Curated Index</p>
-            <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
+              THE EDIT
+            </p>
+            <h2 className="mt-1 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               Shop By Category
             </h2>
           </div>
           <Link
             to="/shop"
-            className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:border-burgundy hover:text-burgundy"
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300 transition hover:text-[#CCFF00]"
           >
-            View All Categories <ArrowRight size={14} />
+            View All <ArrowRight size={14} />
           </Link>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0">
-          {CATEGORY_CARDS.map((card) => (
+        {/* Row 1: 2 Wide Cards (Women, Men) */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {BENTO_TOP.map((card) => (
             <Link
               key={card.name}
               to={card.to}
-              className="group relative aspect-[3/4] w-[62vw] shrink-0 snap-start overflow-hidden rounded-xl bg-sand sm:w-[36vw] lg:aspect-[2/3] lg:w-auto"
+              className="group relative h-[175px] overflow-hidden rounded-xl border border-white/10 bg-[#161619] sm:h-[250px] lg:h-[280px]"
             >
               <EditorialImage
                 src={card.img}
                 alt={card.name}
                 className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/80 via-[#171717]/15 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4 text-ivory">
-                <p className="text-[9px] uppercase tracking-[0.18em] text-champagne">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/30 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 sm:p-6">
+                <div>
+                  <h3 className="font-display text-2xl uppercase tracking-wide text-white sm:text-4xl">
+                    {card.name}
+                  </h3>
+                  <p className="text-[9px] font-medium uppercase tracking-[0.16em] text-zinc-300 sm:text-[10px]">
+                    {card.subtitle}
+                  </p>
+                </div>
+                <ChevronRight
+                  size={18}
+                  className="text-zinc-300 transition-transform group-hover:translate-x-1 group-hover:text-[#CCFF00]"
+                />
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Row 2: 3 Square/Portrait Cards (Ethnic, Sneakers, Accessories) */}
+        <div className="mt-3 grid grid-cols-3 gap-2.5 sm:mt-4 sm:gap-4">
+          {BENTO_BOTTOM.map((card) => (
+            <Link
+              key={card.name}
+              to={card.to}
+              className="group relative h-[155px] overflow-hidden rounded-xl border border-white/10 bg-[#161619] sm:h-[230px] lg:h-[260px]"
+            >
+              <EditorialImage
+                src={card.img}
+                alt={card.name}
+                className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/92 via-[#0B0B0D]/30 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
+                <h3 className="font-display text-xl uppercase leading-none tracking-wide text-white sm:text-3xl">
+                  {card.name}
+                </h3>
+                <p className="mt-1 line-clamp-1 text-[8px] uppercase tracking-[0.14em] text-zinc-300 sm:text-[10px]">
                   {card.subtitle}
                 </p>
-                <span className="mt-1 flex items-center justify-between font-display text-2xl leading-tight">
-                  {card.name}
-                  <ChevronRight size={16} className="transition-transform group-hover:translate-x-1" />
-                </span>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* What's Trending */}
-      <section className="border-y border-line bg-ivory py-16 lg:py-22">
+      {/* STYLELOOP PICKS — TRENDING NOW */}
+      <section className="border-y border-white/10 bg-[#0E0E11] py-14 lg:py-18">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">
-                Most Explored
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
+                STYLELOOP PICKS
               </p>
-              <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">
-                What&apos;s Trending
+              <h2 className="mt-1 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
+                Trending Now
               </h2>
-              <p className="mt-2 text-sm text-taupe">
+              <p className="mt-1.5 text-sm text-zinc-400">
                 Pieces worth adding to your rotation.
               </p>
             </div>
             <Link
               to="/trending"
-              className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:border-burgundy hover:text-burgundy"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300 transition hover:text-[#CCFF00]"
             >
-              View All Trending <ArrowRight size={14} />
+              View Drops <ArrowRight size={14} />
             </Link>
           </div>
 
           {loading && published.length === 0 ? (
-            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="skeleton-shimmer aspect-[3/4]" />
+                <div key={i} className="skeleton-shimmer aspect-[3/4] rounded-xl" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
               {trending.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -413,56 +415,56 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Active Festive Campaign Banner (auto-hidden when expired) */}
+      {/* Active Festive Campaign Banner */}
       {featuredCampaign && (
-        <section className="bg-sand/70 py-14 lg:py-18">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-1 overflow-hidden border border-line bg-ivory lg:grid-cols-[1.08fr_0.92fr]">
-            <div className="relative h-[300px] sm:h-[360px] lg:h-[440px]">
+        <section className="bg-[#0B0B0D] px-4 py-14 sm:px-6 lg:px-10">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-1 overflow-hidden rounded-2xl border border-white/10 bg-[#161619] lg:grid-cols-[1.08fr_0.92fr]">
+            <div className="relative h-[290px] sm:h-[360px] lg:h-[430px]">
               <EditorialImage
                 src={featuredCampaign.bannerUrl}
                 alt={featuredCampaign.title}
                 className="h-full w-full"
               />
               {featuredCampaign.discountVerified && featuredCampaign.verifiedDiscount && (
-                <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 bg-burgundy px-3.5 py-2 text-[10px] font-medium uppercase tracking-[0.18em] text-ivory">
+                <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0B0B0D]">
                   <Tag size={12} /> Up to {featuredCampaign.verifiedDiscount}% Verified Off
                 </span>
               )}
             </div>
-            <div className="flex flex-col justify-center px-7 py-12 sm:px-12 lg:px-14">
-              <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">
+            <div className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
                 {featuredCampaign.subtitle || 'FESTIVE CAMPAIGN'}
               </p>
-              <h2 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">
+              <h2 className="mt-2 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
                 {featuredCampaign.title}
               </h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-taupe">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
                 {featuredCampaign.description}
               </p>
               {(featuredCampaign.endsAt || daysLeft !== null) && (
-                <div className="mt-5 flex flex-wrap items-center gap-3 text-[11px] text-taupe">
+                <div className="mt-5 flex flex-wrap items-center gap-2.5 text-[11px] text-zinc-300">
                   {featuredCampaign.endsAt && (
-                    <span className="border border-line bg-cream px-3 py-1.5">
+                    <span className="rounded-lg border border-white/10 bg-[#1F1F24] px-3 py-1.5">
                       Active until {formatShortDate(featuredCampaign.endsAt)}
                     </span>
                   )}
                   {daysLeft !== null && (
-                    <span className="border border-burgundy/30 bg-burgundy/10 px-3 py-1.5 text-burgundy">
+                    <span className="rounded-lg border border-[#CCFF00]/40 bg-[#CCFF00]/10 px-3 py-1.5 text-[#CCFF00]">
                       {daysLeft} day{daysLeft === 1 ? '' : 's'} remaining
                     </span>
                   )}
                 </div>
               )}
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   to="/festive"
-                  className="inline-flex h-12 items-center gap-2 bg-ink px-7 text-[11px] uppercase tracking-[0.16em] text-ivory transition hover:bg-burgundy"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#CCFF00] px-6 text-[11px] font-bold uppercase tracking-[0.15em] text-[#0B0B0D] transition hover:bg-[#d8ff3b]"
                 >
                   Explore Festive Offers <ArrowRight size={15} />
                 </Link>
                 <Link
                   to="/traditional"
-                  className="inline-flex h-12 items-center border border-ink px-6 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:bg-sand"
+                  className="inline-flex h-11 items-center rounded-full border border-white/25 px-6 text-[11px] font-semibold uppercase tracking-[0.15em] text-white transition hover:border-[#CCFF00] hover:text-[#CCFF00]"
                 >
                   Traditional Wear
                 </Link>
@@ -472,19 +474,20 @@ export function HomePage() {
         </section>
       )}
 
-      {/* New Drops — Image-Led Editorial Section */}
-      <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* New Drops */}
+      <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10 lg:py-18">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">Just Landed</p>
-            <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">New Drops</h2>
-            <p className="mt-2 text-sm text-taupe">
-              Recently curated western staples, street separates, and occasion pieces.
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
+              Just Landed
             </p>
+            <h2 className="mt-1 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
+              New Drops
+            </h2>
           </div>
           <Link
             to="/new-arrivals"
-            className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:border-burgundy hover:text-burgundy"
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300 transition hover:text-[#CCFF00]"
           >
             View All New Arrivals <ArrowRight size={14} />
           </Link>
@@ -492,32 +495,34 @@ export function HomePage() {
 
         <Link
           to="/new-arrivals"
-          className="group relative mb-8 grid overflow-hidden border border-line bg-ink text-ivory lg:grid-cols-[1.15fr_0.85fr]"
+          className="group relative mb-7 grid overflow-hidden rounded-2xl border border-white/10 bg-[#161619] text-white lg:grid-cols-[1.15fr_0.85fr]"
         >
-          <div className="relative h-[260px] sm:h-[320px] lg:h-[340px]">
+          <div className="relative h-[250px] sm:h-[310px] lg:h-[340px]">
             <EditorialImage
               src="https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=1200&q=85"
               alt="New seasonal arrivals editorial spotlight"
               className="h-full w-full transition-transform duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/55 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#171717]/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#161619] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#161619]/75" />
           </div>
-          <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
-            <p className="text-[10px] uppercase tracking-[0.26em] text-champagne">Fresh Capsule</p>
-            <h3 className="mt-2 font-display text-3xl leading-tight sm:text-4xl">
-              Latest Drops in Stock
-            </h3>
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-cream/80 sm:text-sm">
-              Handpicked additions added straight to our live catalog across tees, kurtis,
-              dresses, and footwear.
+          <div className="flex flex-col justify-center p-6 sm:p-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
+              Fresh Capsule
             </p>
-            <span className="mt-6 inline-flex w-fit items-center gap-2 border border-ivory/75 px-5 py-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory transition group-hover:bg-ivory group-hover:text-ink">
+            <h3 className="mt-2 font-display text-4xl uppercase leading-none text-white sm:text-5xl">
+              Latest Drops In Stock
+            </h3>
+            <p className="mt-3 max-w-md text-xs leading-relaxed text-zinc-400 sm:text-sm">
+              Handpicked drops added straight to the live catalog across oversized tees, kurtis,
+              dresses, and court runners.
+            </p>
+            <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition group-hover:border-[#CCFF00] group-hover:bg-[#CCFF00] group-hover:text-[#0B0B0D]">
               View All New Arrivals <ArrowRight size={13} />
             </span>
           </div>
         </Link>
 
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
           {newDrops.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -525,21 +530,20 @@ export function HomePage() {
       </section>
 
       {/* Shop By Budget */}
-      <section className="border-y border-line bg-ivory py-16 lg:py-20">
+      <section className="border-y border-white/10 bg-[#0E0E11] py-14 lg:py-18">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">Smart Prices</p>
-              <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
+                Smart Prices
+              </p>
+              <h2 className="mt-1 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
                 Shop By Budget
               </h2>
-              <p className="mt-2 text-sm text-taupe">
-                Filtered live pricing tiers showing only pieces within your target spend.
-              </p>
             </div>
             <Link
               to="/deals"
-              className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:border-burgundy hover:text-burgundy"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300 transition hover:text-[#CCFF00]"
             >
               All Budget Deals <ArrowRight size={14} />
             </Link>
@@ -552,22 +556,24 @@ export function HomePage() {
                 <Link
                   key={tier.max}
                   to={`/deals?max=${tier.max}`}
-                  className="group relative flex flex-col justify-between rounded-xl border border-line bg-cream p-5 transition duration-300 hover:border-burgundy hover:bg-ivory sm:p-7"
+                  className="group relative flex flex-col justify-between rounded-xl border border-white/10 bg-[#161619] p-5 transition duration-300 hover:border-[#CCFF00] sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-burgundy">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#CCFF00]">
                       {tier.eyebrow}
                     </span>
                     <ArrowUpRight
                       size={16}
-                      className="text-taupe transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-burgundy"
+                      className="text-zinc-500 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#CCFF00]"
                     />
                   </div>
                   <div className="mt-5">
-                    <h3 className="font-display text-3xl text-ink sm:text-4xl">{tier.label}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-taupe">{tier.note}</p>
+                    <h3 className="font-display text-4xl uppercase text-white sm:text-5xl">
+                      {tier.label}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">{tier.note}</p>
                   </div>
-                  <p className="mt-6 border-t border-line pt-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink">
+                  <p className="mt-5 border-t border-white/10 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-200">
                     {count} {count === 1 ? 'Piece' : 'Pieces'} Available
                   </p>
                 </Link>
@@ -577,23 +583,22 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* The Style Edit — Outfit Inspiration */}
-      <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-22">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* The Style Edit */}
+      <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10 lg:py-18">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">Moodboards</p>
-            <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
+              Moodboards
+            </p>
+            <h2 className="mt-1 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               The Style Edit
             </h2>
-            <p className="mt-2 text-sm text-taupe">
-              Curated outfit directions built from live catalog pieces across platforms.
-            </p>
           </div>
           <Link
             to="/shop"
-            className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:border-burgundy hover:text-burgundy"
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300 transition hover:text-[#CCFF00]"
           >
-            Browse Full Catalog <ArrowRight size={14} />
+            Browse Catalog <ArrowRight size={14} />
           </Link>
         </div>
 
@@ -602,77 +607,75 @@ export function HomePage() {
             <Link
               key={edit.title}
               to={edit.to}
-              className="group relative flex aspect-[3/4] w-[66vw] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl bg-sand sm:w-[38vw] lg:w-auto"
+              className="group relative flex aspect-[3/4] w-[62vw] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl border border-white/10 bg-[#161619] sm:w-[36vw] lg:w-auto"
             >
               <EditorialImage
                 src={edit.img}
                 alt={edit.title}
                 className="absolute inset-0 h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/88 via-[#171717]/25 to-transparent" />
-              <div className="relative p-4 text-ivory sm:p-5">
-                <p className="text-[9px] uppercase tracking-[0.18em] text-champagne">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/92 via-[#0B0B0D]/30 to-transparent" />
+              <div className="relative p-4 sm:p-5">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#CCFF00]">
                   {edit.tag}
                 </p>
-                <h3 className="mt-1 font-display text-2xl leading-tight">{edit.title}</h3>
-                <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-cream/80">
+                <h3 className="mt-1 font-display text-2xl uppercase tracking-wide text-white">
+                  {edit.title}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-300">
                   {edit.description}
                 </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory">
-                  Shop Edit <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
-                </span>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Traditional Collection — Indian Heritage Editorial Section */}
-      <section className="border-y border-line bg-sand/65 py-16 lg:py-22">
+      {/* Traditional Collection */}
+      <section className="border-y border-white/10 bg-[#0E0E11] py-14 lg:py-18">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
                 Indian Heritage
               </p>
-              <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">
+              <h2 className="mt-1 font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
                 Traditional Collection
               </h2>
-              <p className="mt-2 text-sm text-taupe">
-                Handpicked kurtas, chikankari kurtis, woven sarees, ethnic sets, and festive wear.
-              </p>
             </div>
             <Link
               to="/traditional"
-              className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink transition hover:border-burgundy hover:text-burgundy"
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-300 transition hover:text-[#CCFF00]"
             >
               Explore Traditional <ArrowRight size={14} />
             </Link>
           </div>
 
-          <div className="no-scrollbar -mx-4 mb-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
+          <div className="no-scrollbar -mx-4 mb-9 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
             {TRADITIONAL_EDITORIAL_CARDS.map((card) => (
               <Link
                 key={card.label}
                 to={card.to}
-                className="group relative aspect-[4/5] w-[58vw] shrink-0 snap-start overflow-hidden rounded-xl bg-sand sm:w-[34vw] lg:w-auto"
+                className="group relative aspect-[4/5] w-[54vw] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#161619] sm:w-[32vw] lg:w-auto"
               >
                 <EditorialImage
                   src={card.img}
                   alt={card.label}
                   className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/82 via-[#171717]/20 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4 text-ivory">
-                  <p className="font-display text-2xl">{card.label}</p>
-                  <p className="mt-0.5 text-[10px] text-champagne">{card.subtitle}</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/25 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <p className="font-display text-2xl uppercase tracking-wide text-white">
+                    {card.label}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-[#CCFF00]">{card.subtitle}</p>
                 </div>
               </Link>
             ))}
           </div>
 
           {traditionalHighlights.length > 0 && (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
               {traditionalHighlights.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -682,29 +685,30 @@ export function HomePage() {
       </section>
 
       {/* Prompt-Based Try-On Studio Split */}
-      <section className="bg-ivory">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-2">
-          <div className="flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-20">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-burgundy">
-              STYLELOOP Studio · Privacy First
+      <section className="bg-[#0B0B0D] px-4 py-14 sm:px-6 lg:px-10">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 overflow-hidden rounded-2xl border border-white/10 bg-[#161619] lg:grid-cols-2">
+          <div className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16">
+            <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#CCFF00]">
+              <Wand2 size={13} /> STYLELOOP STUDIO · PRIVACY FIRST
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-tight text-ink sm:text-6xl">
-              Try it before you buy.
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none text-white sm:text-6xl">
+              Try It Before You Buy.
             </h2>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-espresso/80">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
               Download clean reference photos for any garment and copy our bespoke styling prompt
-              directly into your preferred external AI tool — your photos stay entirely on your device.
+              directly into your preferred external AI tool — your photos stay completely on your
+              device.
             </p>
-            <div className="mt-8">
+            <div className="mt-7">
               <Link
                 to="/try-on"
-                className="inline-flex h-12 items-center gap-2 bg-ink px-7 text-[11px] uppercase tracking-[0.16em] text-ivory transition hover:bg-burgundy"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#CCFF00] px-7 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0D] transition hover:bg-[#d8ff3b]"
               >
                 Open Try-On Studio <ArrowRight size={15} />
               </Link>
             </div>
           </div>
-          <div className="h-[320px] sm:h-[380px] lg:h-[460px]">
+          <div className="h-[300px] sm:h-[360px] lg:h-[420px]">
             <EditorialImage
               src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85"
               alt="STYLELOOP editorial fashion lookbook styling"

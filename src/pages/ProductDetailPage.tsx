@@ -231,7 +231,7 @@ export function ProductDetailPage() {
               <s className="text-lg text-taupe">{formatRupee(product.originalPrice)}</s>
             )}
             {verifiedPct !== null ? (
-              <span className="bg-[#e8f0eb] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#235036]">
+              <span className="rounded bg-[#CCFF00]/15 border border-[#CCFF00]/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#CCFF00]">
                 {verifiedPct}% Verified Discount
               </span>
             ) : (
@@ -261,12 +261,12 @@ export function ProductDetailPage() {
               )}
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] ${
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${
                 product.inStock
                   ? product.stockStatus === 'low_stock'
-                    ? 'bg-[#f6ecd8] text-[#6d4f16]'
-                    : 'bg-[#e8f0eb] text-[#235036]'
-                  : 'bg-[#f6e4e4] text-[#7c2727]'
+                    ? 'border border-amber-500/35 bg-amber-950/60 text-amber-300'
+                    : 'border border-emerald-500/35 bg-emerald-950/60 text-emerald-300'
+                  : 'border border-red-500/35 bg-red-950/60 text-red-300'
               }`}
             >
               {product.inStock
@@ -378,9 +378,9 @@ export function ProductDetailPage() {
               type="button"
               onClick={() => toggleWishlist(product.id)}
               aria-pressed={wished}
-              className={`inline-flex h-12 items-center justify-center gap-2 border px-5 text-[11px] font-medium uppercase tracking-[0.16em] transition cursor-pointer ${
+              className={`inline-flex h-12 items-center justify-center gap-2 rounded-lg border px-5 text-[11px] font-medium uppercase tracking-[0.16em] transition cursor-pointer ${
                 wished
-                  ? 'border-[#9b2d2d] bg-[#f8efef] text-[#9b2d2d]'
+                  ? 'border-[#CCFF00] bg-[#CCFF00]/15 text-[#CCFF00]'
                   : 'border-ink bg-transparent text-ink hover:bg-sand'
               }`}
             >
@@ -480,7 +480,7 @@ export function ProductDetailPage() {
                         </span>
                         <span className="text-xs font-medium text-ink">{r.authorName}</span>
                         {r.verifiedPurchase && (
-                          <span className="bg-[#e8f0eb] px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#235036]">
+                          <span className="border border-emerald-500/35 bg-emerald-950/60 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-emerald-300">
                             Verified
                           </span>
                         )}
@@ -567,10 +567,10 @@ export function ProductDetailPage() {
             {reviewNotice && (
               <p
                 role="status"
-                className={`p-3 text-xs ${
+                className={`border p-3 text-xs ${
                   reviewNotice.ok
-                    ? 'bg-[#e8f0eb] text-[#235036]'
-                    : 'bg-[#f6e4e4] text-[#7c2727]'
+                    ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-300'
+                    : 'border-red-500/40 bg-red-950/60 text-red-300'
                 }`}
               >
                 {reviewNotice.text}

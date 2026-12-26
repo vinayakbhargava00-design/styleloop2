@@ -286,7 +286,7 @@ export function FilterControls({
                 name={`availability-${compactHeading ? 'm' : 'd'}`}
                 checked={filters.availability === val}
                 onChange={() => update({ availability: val })}
-                className="accent-[#171715]"
+                className="accent-[#CCFF00]"
               />
               <span>{label}</span>
             </label>
@@ -300,7 +300,7 @@ export function FilterControls({
           type="checkbox"
           checked={filters.verifiedDiscountOnly}
           onChange={(e) => update({ verifiedDiscountOnly: e.target.checked })}
-          className="mt-0.5 accent-[#171715]"
+          className="mt-0.5 accent-[#CCFF00]"
         />
         <span>
           <strong className="font-medium">Verified discounts only</strong>

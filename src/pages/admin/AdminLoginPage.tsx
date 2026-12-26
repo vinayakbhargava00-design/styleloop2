@@ -248,7 +248,7 @@ export function AdminLoginPage() {
             </div>
 
             {error && (
-              <p role="alert" className="border border-[#9b2d2d] bg-[#f8ecec] p-3 text-xs text-[#7c2727]">
+              <p role="alert" className="border border-red-500/40 bg-red-950/60 p-3 text-xs text-red-300">
                 {error}
               </p>
             )}
@@ -256,7 +256,7 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 bg-ink text-[11px] font-medium uppercase tracking-[0.16em] text-ivory transition hover:bg-espresso disabled:opacity-60 cursor-pointer"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#CCFF00] text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0D] transition hover:bg-[#d8ff3b] disabled:opacity-60 cursor-pointer"
             >
               {loading && <Loader2 size={15} className="animate-spin" />}
               {loading ? 'Verifying Credentials…' : 'Sign In to Dashboard'}
@@ -286,13 +286,13 @@ export function AdminLoginPage() {
             </div>
 
             {error && (
-              <p role="alert" className="border border-[#9b2d2d] bg-[#f8ecec] p-3 text-xs text-[#7c2727]">
+              <p role="alert" className="border border-red-500/40 bg-red-950/60 p-3 text-xs text-red-300">
                 {error}
               </p>
             )}
 
             {info && (
-              <p role="status" className="border border-[#235036]/30 bg-[#e8f0eb] p-3 text-xs text-[#235036]">
+              <p role="status" className="border border-emerald-500/40 bg-emerald-950/60 p-3 text-xs text-emerald-300">
                 {info}
               </p>
             )}
@@ -300,7 +300,7 @@ export function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 bg-ink text-[11px] font-medium uppercase tracking-[0.16em] text-ivory transition hover:bg-espresso disabled:opacity-60 cursor-pointer"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#CCFF00] text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0D] transition hover:bg-[#d8ff3b] disabled:opacity-60 cursor-pointer"
             >
               {loading && <Loader2 size={15} className="animate-spin" />}
               {loading ? 'Sending Reset Link…' : 'Send Reset Link'}

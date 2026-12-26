@@ -244,17 +244,17 @@ export function AdminPage() {
     <main className="mx-auto max-w-[1440px] px-3 py-6 sm:px-6 lg:px-10 lg:py-10">
       <div className="grid grid-cols-1 overflow-hidden border border-line bg-ivory lg:grid-cols-[255px_1fr]">
         {/* Sidebar */}
-        <aside className="flex flex-col bg-ink p-5 text-ivory sm:p-6">
-          <div className="border-b border-ivory/15 pb-5">
-            <p className="flex items-center gap-2 font-display text-2xl tracking-[0.08em]">
-              <BrandLogoMark className="h-6 w-6" />
+        <aside className="flex flex-col border-b border-white/10 bg-[#0E0E11] p-5 text-white lg:border-b-0 lg:border-r sm:p-6">
+          <div className="border-b border-white/15 pb-5">
+            <p className="flex items-center gap-2 font-display text-3xl tracking-[0.06em] text-white">
+              <BrandLogoMark className="h-6 w-6 text-white" />
               <span>STYLELOOP</span>
             </p>
-            <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-champagne">
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#CCFF00]">
               Full-Access Admin
             </p>
-            <p className="mt-3 text-sm font-medium text-ivory">{adminUser.displayName}</p>
-            <p className="truncate text-[11px] text-ivory/60">{adminUser.email}</p>
+            <p className="mt-3 text-sm font-medium text-white">{adminUser.displayName}</p>
+            <p className="truncate text-[11px] text-zinc-400">{adminUser.email}</p>
           </div>
 
           <nav aria-label="Admin sections" className="no-scrollbar mt-5 flex flex-row gap-1 overflow-x-auto lg:flex-col">
@@ -272,17 +272,17 @@ export function AdminPage() {
                     setTab(id)
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex shrink-0 items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition cursor-pointer ${
+                  className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs transition cursor-pointer ${
                     active
-                      ? 'bg-champagne font-medium text-ink'
-                      : 'text-ivory/75 hover:bg-ivory/10 hover:text-ivory'
+                      ? 'bg-[#CCFF00] font-semibold text-[#0B0B0D]'
+                      : 'text-zinc-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
                     <Icon size={15} /> {label}
                   </span>
                   {badge !== undefined && (
-                    <span className={`px-1.5 py-0.5 text-[10px] ${active ? 'bg-ink text-ivory' : 'bg-ivory/15 text-ivory'}`}>
+                    <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${active ? 'bg-[#0B0B0D] text-[#CCFF00]' : 'bg-white/15 text-white'}`}>
                       {badge}
                     </span>
                   )}
@@ -294,7 +294,7 @@ export function AdminPage() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="mt-6 inline-flex items-center gap-2 border-t border-ivory/15 pt-4 text-xs text-ivory/70 hover:text-champagne cursor-pointer lg:mt-auto"
+            className="mt-6 inline-flex items-center gap-2 border-t border-white/15 pt-4 text-xs text-zinc-400 hover:text-[#CCFF00] cursor-pointer lg:mt-auto"
           >
             <LogOut size={15} /> Sign Out
           </button>

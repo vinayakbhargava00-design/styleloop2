@@ -153,7 +153,7 @@ export function ContactPage() {
           </label>
           <button
             type="submit"
-            className="h-12 bg-ink px-8 text-[11px] uppercase tracking-[0.16em] text-ivory transition hover:bg-burgundy cursor-pointer"
+            className="h-12 rounded-full bg-[#CCFF00] px-8 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B0B0D] transition hover:bg-[#d8ff3b] cursor-pointer"
           >
             Send Message
           </button>

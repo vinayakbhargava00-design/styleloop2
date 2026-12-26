@@ -53,19 +53,19 @@ const MEGA_MENUS: Record<'men' | 'women' | 'traditional', MegaMenuConfig> = {
   },
   men: {
     id: 'men',
-    title: "Men's Edit",
-    tagline: 'Clean-line shirts, graphic oversized tees, and sharp ethnic staples.',
+    title: "Men's Streetwear & Edit",
+    tagline: 'Oversized tees, cargos, utility layers, and sharp kurtas.',
     ctaLabel: 'Shop All Men',
     ctaTo: '/men',
-    image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85',
+    image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=85',
     columns: [
       {
-        heading: 'Contemporary',
+        heading: 'Contemporary & Street',
         links: [
           { label: 'Oversized T-Shirts & Polos', to: '/search?q=Men+T-Shirt' },
           { label: 'Casual Shirts', to: '/search?q=Men+Shirt' },
           { label: 'Hoodies & Layers', to: '/search?q=Hoodie' },
-          { label: 'Cargos & Bottoms', to: '/search?q=Cargo' },
+          { label: 'Cargos & Baggy Fit', to: '/search?q=Cargo' },
           { label: 'Court Sneakers', to: '/sneakers' },
         ],
       },
@@ -137,9 +137,9 @@ const SECONDARY_LINKS = [
 ]
 
 const DEFAULT_ANNOUNCEMENTS = [
-  'Discover your next favourite look.',
-  'Premium style. Smart prices.',
-  'New drops. Fresh inspiration.',
+  'FESTIVE DROPS LIVE — DIWALI & STREETWEAR SPECIAL · LIMITED CURATIONS',
+  'VERIFIED AFFILIATE PRICING · SMART FINDS UNDER ₹999',
+  'NEW ARRIVALS ADDED DAILY ACROSS AMAZON, MYNTRA & AJIO',
 ]
 
 export function Header() {
@@ -163,6 +163,7 @@ export function Header() {
       custom &&
       !/fytlist/i.test(custom) &&
       !DEFAULT_ANNOUNCEMENTS.some((m) => m.toLowerCase() === custom.toLowerCase()) &&
+      custom !== 'Discover your next favourite look.' &&
       custom !== 'Discover your next favourite look. · Premium style. Smart prices.'
         ? [custom]
         : []
@@ -218,26 +219,26 @@ export function Header() {
 
   return (
     <>
-      {/* Slim Rotating Announcement Bar (WCAG 2.2.2 compliant with pause toggle) */}
-      <div className="relative bg-ink px-10 py-2 text-center text-[10px] uppercase tracking-[0.22em] text-cream">
+      {/* Top Dark Announcement Bar */}
+      <div className="relative border-b border-white/10 bg-[#08080A] px-10 py-2 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-[#D7F858]">
         <Link
-          to={siteSettings.announcementLink || '/shop'}
-          className="inline-block transition-opacity duration-300 hover:text-champagne"
+          to={siteSettings.announcementLink || '/festive'}
+          className="inline-block transition-opacity duration-300 hover:text-white"
         >
-          {messages[announcementIdx % messages.length]}
+          ⚡ {messages[announcementIdx % messages.length]}
         </Link>
         <button
           type="button"
           onClick={() => setAnnouncementPaused((p) => !p)}
           aria-pressed={announcementPaused}
           aria-label={announcementPaused ? 'Resume announcement rotation' : 'Pause announcement rotation'}
-          className="absolute right-3 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center text-cream/60 transition hover:text-cream cursor-pointer sm:right-5"
+          className="absolute right-3 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center text-zinc-400 transition hover:text-[#CCFF00] cursor-pointer sm:right-5"
         >
           {announcementPaused ? <Play size={10} /> : <Pause size={10} />}
         </button>
       </div>
 
-      {/* Sticky Editorial Navigation */}
+      {/* Sticky Streetwear Header */}
       <header
         ref={headerRef}
         onMouseLeave={scheduleMegaClose}
@@ -246,18 +247,23 @@ export function Header() {
             setOpenMega(null)
           }
         }}
-        className="sticky top-0 z-40 bg-ivory/92 backdrop-blur-md shadow-[0_1px_0_rgba(23,23,23,0.06)]"
+        className="sticky top-0 z-40 border-b border-white/10 bg-[#121215]/95 text-white backdrop-blur-md"
       >
         <div className="mx-auto flex h-[68px] sm:h-[74px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-10">
           {/* Left Wordmark */}
           <Link
             to="/"
-            className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2.5 text-ink transition-opacity hover:opacity-85 group"
+            className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 text-white transition-opacity hover:opacity-90 group"
             aria-label="STYLELOOP Home"
           >
-            <BrandLogoMark className="h-5 w-5 sm:h-7 sm:w-7 transition-transform duration-300 group-hover:scale-105" />
-            <span className="font-display text-[19px] leading-none tracking-[0.1em] sm:text-2xl sm:tracking-[0.14em] lg:text-[26px]">
-              STYLELOOP
+            <BrandLogoMark className="h-6 w-6 sm:h-7 sm:w-7 text-white transition-transform duration-300 group-hover:scale-105" />
+            <span className="leading-none">
+              <span className="block font-display text-[22px] tracking-[0.06em] text-white sm:text-[26px]">
+                STYLELOOP
+              </span>
+              <span className="mt-0.5 block text-[7px] uppercase tracking-[0.26em] text-zinc-400 sm:text-[8px]">
+                Your Style. Your List.
+              </span>
             </span>
           </Link>
 
@@ -280,7 +286,7 @@ export function Header() {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setOpenMega(null)}
                     className={`nav-link whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] xl:tracking-[0.15em] transition-colors ${
-                      active ? 'text-burgundy' : 'text-ink hover:text-burgundy'
+                      active ? 'text-[#CCFF00]' : 'text-zinc-200 hover:text-[#CCFF00]'
                     }`}
                   >
                     {link.label}
@@ -297,11 +303,11 @@ export function Header() {
                         }
                         setOpenMega((cur) => (cur === link.megaId ? null : link.megaId || null))
                       }}
-                      className="grid h-5 w-4 place-items-center text-taupe transition hover:text-ink cursor-pointer"
+                      className="grid h-5 w-4 place-items-center text-zinc-400 transition hover:text-[#CCFF00] cursor-pointer"
                     >
                       <ChevronDown
                         size={11}
-                        className={`transition-transform duration-200 ${isMegaOpen ? 'rotate-180 text-burgundy' : ''}`}
+                        className={`transition-transform duration-200 ${isMegaOpen ? 'rotate-180 text-[#CCFF00]' : ''}`}
                       />
                     </button>
                   )}
@@ -320,10 +326,10 @@ export function Header() {
               }}
               aria-expanded={searchOpen}
               aria-label="Toggle search bar"
-              className="inline-flex h-9 w-9 items-center justify-center text-ink transition hover:bg-sand/80 cursor-pointer sm:h-10 sm:w-10 xl:w-auto xl:gap-1.5 xl:px-2.5"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#CCFF00] transition hover:bg-white/10 cursor-pointer sm:h-10 sm:w-10 xl:w-auto xl:gap-1.5 xl:px-2.5"
             >
               {searchOpen ? <X size={18} /> : <Search size={18} />}
-              <span className="hidden text-[10px] font-medium uppercase tracking-[0.14em] xl:inline">
+              <span className="hidden text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-200 xl:inline">
                 Search
               </span>
             </button>
@@ -331,14 +337,14 @@ export function Header() {
             <Link
               to="/wishlist"
               aria-label={`Wishlist (${wishlist.length} saved)`}
-              className="relative inline-flex h-9 w-9 items-center justify-center text-ink transition hover:bg-sand/80 sm:h-10 sm:w-10 xl:w-auto xl:gap-1.5 xl:px-2.5"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-white transition hover:bg-white/10 sm:h-10 sm:w-10 xl:w-auto xl:gap-1.5 xl:px-2.5"
             >
               <Heart size={18} />
               <span className="hidden text-[10px] font-medium uppercase tracking-[0.14em] xl:inline">
-                Wishlist
+                Saved
               </span>
               {wishlist.length > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-burgundy px-1 text-[9px] font-medium text-ivory xl:static">
+                <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#CCFF00] px-1 text-[9px] font-bold text-[#0B0B0D] xl:static">
                   {wishlist.length}
                 </span>
               )}
@@ -347,11 +353,11 @@ export function Header() {
             <Link
               to="/admin"
               aria-label="Account & Admin Dashboard"
-              className="inline-flex h-9 w-9 items-center justify-center text-ink transition hover:bg-sand/80 sm:h-10 sm:w-10 xl:w-auto xl:gap-1.5 xl:px-2.5"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white transition hover:bg-white/10 sm:h-10 sm:w-10 xl:w-auto xl:gap-1.5 xl:px-2.5"
             >
               <User size={18} />
               <span className="hidden text-[10px] font-medium uppercase tracking-[0.14em] xl:inline">
-                Account
+                Profile
               </span>
             </Link>
 
@@ -361,7 +367,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label="Open navigation menu"
-              className="grid h-9 w-9 place-items-center text-ink transition hover:bg-sand/80 lg:hidden cursor-pointer sm:h-10 sm:w-10"
+              className="grid h-9 w-9 place-items-center rounded-lg text-white transition hover:bg-white/10 lg:hidden cursor-pointer sm:h-10 sm:w-10"
             >
               <Menu size={20} />
             </button>
@@ -376,23 +382,25 @@ export function Header() {
               if (megaTimerRef.current) window.clearTimeout(megaTimerRef.current)
             }}
             onMouseLeave={scheduleMegaClose}
-            className="hidden border-t border-line bg-ivory/98 shadow-[0_18px_40px_-15px_rgba(23,23,23,0.14)] backdrop-blur-md lg:block animate-fade-up"
+            className="hidden border-t border-white/10 bg-[#141417]/98 shadow-2xl backdrop-blur-md lg:block animate-fade-up"
           >
             <div className="mx-auto grid max-w-[1440px] grid-cols-[1.1fr_1fr_1fr_0.95fr] gap-8 px-10 py-8">
-              <div className="flex flex-col justify-between border-r border-line/70 pr-6">
+              <div className="flex flex-col justify-between border-r border-white/10 pr-6">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-burgundy">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#CCFF00]">
                     Editorial Category
                   </p>
-                  <h2 className="mt-2 font-display text-3xl text-ink">{activeMegaConfig.title}</h2>
-                  <p className="mt-2 text-xs leading-relaxed text-taupe">
+                  <h2 className="mt-2 font-display text-4xl tracking-wide text-white">
+                    {activeMegaConfig.title}
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">
                     {activeMegaConfig.tagline}
                   </p>
                 </div>
                 <Link
                   to={activeMegaConfig.ctaTo}
                   onClick={() => setOpenMega(null)}
-                  className="mt-6 inline-flex w-fit items-center gap-2 border-b border-ink pb-1 text-[10px] font-medium uppercase tracking-[0.18em] text-ink transition hover:border-burgundy hover:text-burgundy"
+                  className="mt-6 inline-flex w-fit items-center gap-2 border-b border-[#CCFF00] pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#CCFF00] transition hover:text-white"
                 >
                   {activeMegaConfig.ctaLabel} <ChevronRight size={13} />
                 </Link>
@@ -400,7 +408,7 @@ export function Header() {
 
               {activeMegaConfig.columns.map((col) => (
                 <div key={col.heading}>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-taupe">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-400">
                     {col.heading}
                   </p>
                   <ul className="mt-3.5 space-y-2.5">
@@ -409,7 +417,7 @@ export function Header() {
                         <Link
                           to={item.to}
                           onClick={() => setOpenMega(null)}
-                          className="text-sm text-ink transition hover:translate-x-0.5 hover:text-burgundy inline-block"
+                          className="inline-block text-sm text-zinc-200 transition hover:translate-x-0.5 hover:text-[#CCFF00]"
                         >
                           {item.label}
                         </Link>
@@ -422,17 +430,17 @@ export function Header() {
               <Link
                 to={activeMegaConfig.ctaTo}
                 onClick={() => setOpenMega(null)}
-                className="group relative aspect-[4/3] overflow-hidden bg-sand"
+                className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#1F1F24]"
               >
                 <img
                   src={activeMegaConfig.image}
                   alt={activeMegaConfig.title}
                   className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.16em] text-ivory">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/85 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.16em] text-white">
                   {activeMegaConfig.ctaLabel}
-                  <ChevronRight size={14} />
+                  <ChevronRight size={14} className="text-[#CCFF00]" />
                 </span>
               </Link>
             </div>
@@ -441,9 +449,9 @@ export function Header() {
 
         {/* Expandable Global Fuzzy Search Bar */}
         {searchOpen && (
-          <div className="border-t border-line bg-cream/98 px-4 py-4 shadow-sm animate-fade-up sm:px-6 lg:px-10">
+          <div className="border-t border-white/10 bg-[#0B0B0D]/98 px-4 py-4 shadow-xl animate-fade-up sm:px-6 lg:px-10">
             <div className="mx-auto max-w-3xl">
-              <SearchAutocomplete autoFocus onNavigate={() => setSearchOpen(false)} />
+              <SearchAutocomplete variant="pill" autoFocus onNavigate={() => setSearchOpen(false)} />
             </div>
           </div>
         )}
@@ -460,29 +468,29 @@ export function Header() {
           if (e.target === drawerRef.current) closeMenu()
         }}
       >
-        <div className="sl-drawer-panel ml-auto flex h-full w-[min(88dvw,390px)] flex-col bg-cream shadow-2xl">
-          <div className="flex items-center justify-between border-b border-line bg-ivory px-5 py-4">
-            <span className="flex items-center gap-2 text-ink">
-              <BrandLogoMark className="h-6 w-6" />
-              <span className="font-display text-2xl tracking-[0.14em]">STYLELOOP</span>
+        <div className="sl-drawer-panel ml-auto flex h-full w-[min(88dvw,390px)] flex-col border-l border-white/10 bg-[#0B0B0D] text-white shadow-2xl">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#141417] px-5 py-4">
+            <span className="flex items-center gap-2 text-white">
+              <BrandLogoMark className="h-6 w-6 text-white" />
+              <span className="font-display text-2xl tracking-[0.08em]">STYLELOOP</span>
             </span>
             <button
               type="button"
               onClick={closeMenu}
               autoFocus
               aria-label="Close navigation menu"
-              className="grid h-10 w-10 place-items-center text-ink hover:bg-sand cursor-pointer"
+              className="grid h-10 w-10 place-items-center rounded-lg text-white hover:bg-white/10 cursor-pointer"
             >
               <X size={20} />
             </button>
           </div>
 
-          <div className="border-b border-line bg-ivory px-5 py-4">
+          <div className="border-b border-white/10 bg-[#141417] px-5 py-4">
             <SearchAutocomplete compact onNavigate={closeMenu} />
           </div>
 
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-5 pt-5 pb-10">
-            <p className="mb-3 text-[10px] uppercase tracking-[0.22em] text-taupe">
+            <p className="mb-3 text-[10px] uppercase tracking-[0.22em] text-[#CCFF00]">
               Shop Categories
             </p>
             <ul className="space-y-1">
@@ -494,19 +502,19 @@ export function Header() {
                       to={link.to}
                       onClick={closeMenu}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-center justify-between border-b border-line/70 py-3 font-display text-2xl tracking-wide transition ${
-                        active ? 'text-burgundy' : 'text-ink hover:text-burgundy'
+                      className={`flex items-center justify-between border-b border-white/10 py-3 font-display text-2xl tracking-wide transition ${
+                        active ? 'text-[#CCFF00]' : 'text-white hover:text-[#CCFF00]'
                       }`}
                     >
                       {link.label}
-                      <ChevronRight size={16} className="text-taupe" />
+                      <ChevronRight size={16} className="text-zinc-500" />
                     </Link>
                   </li>
                 )
               })}
             </ul>
 
-            <p className="mb-3 mt-7 text-[10px] uppercase tracking-[0.22em] text-taupe">
+            <p className="mb-3 mt-7 text-[10px] uppercase tracking-[0.22em] text-zinc-400">
               Featured Edits
             </p>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
@@ -515,7 +523,7 @@ export function Header() {
                   <Link
                     to={link.to}
                     onClick={closeMenu}
-                    className="text-taupe transition hover:text-ink"
+                    className="text-zinc-300 transition hover:text-[#CCFF00]"
                   >
                     {link.label}
                   </Link>
@@ -524,11 +532,11 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="border-t border-line bg-ivory px-5 py-4">
+          <div className="border-t border-white/10 bg-[#141417] px-5 py-4">
             <Link
               to="/admin"
               onClick={closeMenu}
-              className="flex h-11 w-full items-center justify-center gap-2 bg-ink text-[11px] uppercase tracking-[0.16em] text-ivory transition hover:bg-burgundy"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#CCFF00] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B0B0D] transition hover:bg-[#d8ff3b]"
             >
               <User size={15} /> Account &amp; Admin
             </Link>

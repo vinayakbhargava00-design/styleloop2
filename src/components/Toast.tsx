@@ -20,18 +20,18 @@ export function ToastRegion() {
               : Info
         const border =
           toast.tone === 'success'
-            ? 'border-champagne-deep'
+            ? 'border-[#CCFF00]/60'
             : toast.tone === 'error'
-              ? 'border-[#9b2d2d]'
-              : 'border-ink/20'
+              ? 'border-red-500/50'
+              : 'border-white/20'
 
         return (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex items-center gap-3 border ${border} bg-ivory px-4 py-3 text-sm text-ink shadow-lg animate-fade-up`}
+            className={`pointer-events-auto flex items-center gap-3 rounded-xl border ${border} bg-[#161619] px-4 py-3 text-sm text-white shadow-xl animate-fade-up`}
           >
-            <Icon size={16} className={toast.tone === 'error' ? 'text-[#9b2d2d]' : 'text-champagne-deep'} />
+            <Icon size={16} className={toast.tone === 'error' ? 'text-red-400' : 'text-[#CCFF00]'} />
             <span className="flex-1">{toast.message}</span>
             <button
               type="button"
