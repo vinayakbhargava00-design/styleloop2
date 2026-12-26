@@ -119,7 +119,7 @@ export function ProductCard({ product, compact = false, previewOnly = false }: P
       <div className={`flex flex-1 flex-col ${compact ? 'pt-2.5' : 'pt-3.5'}`}>
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[10px] uppercase tracking-[0.16em] text-taupe">
-            {product.brand || 'StyleLoop'}
+            {product.brand || 'Fytlist'}
           </p>
           {product.rating > 0 && (
             <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-ink">

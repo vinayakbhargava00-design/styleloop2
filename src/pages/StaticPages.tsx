@@ -44,7 +44,7 @@ export function ReviewsHubPage() {
         <div className="space-y-2 text-sm text-taupe">
           <p className="font-medium text-ink">Zero Fabricated Reviews</p>
           <p>
-            StyleLoop never publishes generated or unmoderated reviews. Every review submitted on a
+            Fytlist never publishes generated or unmoderated reviews. Every review submitted on a
             product page enters our moderation queue in the Admin Dashboard before going live.
           </p>
         </div>
@@ -88,15 +88,15 @@ export function ReviewsHubPage() {
 
 export function AboutPage() {
   return (
-    <EditorialShell kicker="Our Story" title="About StyleLoop">
+    <EditorialShell kicker="Our Story" title="About Fytlist">
       <p>
-        StyleLoop is an independent fashion discovery platform designed around a quiet conviction:
+        Fytlist is an independent fashion discovery platform designed around a quiet conviction:
         great style should feel editorial, intentional, and accessible across budgets.
       </p>
       <p>
         We curate contemporary western essentials, heritage Indian traditional clothing, sneakers,
-        accessories, and seasonal festive edits across trusted online retailers. StyleLoop does not
-        process payments — purchases happen directly on Amazon or Flipkart.
+        accessories, and seasonal festive edits across trusted online retailers. Fytlist does not
+        process payments — purchases happen directly on Amazon, Flipkart, Myntra, or AJIO.
       </p>
       <p>
         Our platform prioritizes honesty: discounts are only marked verified when confirmed by an
@@ -171,7 +171,7 @@ export function PrivacyPage() {
         to your account.
       </p>
       <p>
-        StyleLoop&apos;s prompt-based Virtual Try-On never uploads, processes, or stores personal
+        Fytlist&apos;s prompt-based Virtual Try-On never uploads, processes, or stores personal
         photographs on our servers. Outbound affiliate click tracking records anonymous product ID,
         retailer platform, and timestamp metadata for aggregate analytics.
       </p>
@@ -183,9 +183,9 @@ export function AffiliateDisclosurePage() {
   return (
     <EditorialShell kicker="Transparency" title="Affiliate Disclosure">
       <p>
-        StyleLoop participates in affiliate discovery programs including Amazon Associates and
-        Flipkart Affiliate. When you click an affiliate link and complete a qualifying purchase,
-        StyleLoop may earn a small commission at no additional cost to you.
+        Fytlist participates in affiliate discovery programs including Amazon Associates, Flipkart,
+        Myntra, and AJIO. When you click an affiliate link and complete a qualifying purchase,
+        Fytlist may earn a small commission at no additional cost to you.
       </p>
       <p>
         Demo preview products and retailer search links do not carry affiliate tracking URLs.

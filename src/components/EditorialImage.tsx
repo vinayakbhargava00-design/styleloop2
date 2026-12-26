@@ -10,7 +10,7 @@ interface EditorialImageProps {
 const FALLBACK_SVG =
   'data:image/svg+xml;charset=UTF-8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><rect fill="#ede7da" width="800" height="1000"/><text x="400" y="490" text-anchor="middle" fill="#6d685f" font-family="Georgia,serif" font-size="36" letter-spacing="6">STYLELOOP</text><text x="400" y="535" text-anchor="middle" fill="#9a9386" font-family="sans-serif" font-size="14" letter-spacing="4">CURATED EDIT</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><rect fill="#ede7da" width="800" height="1000"/><text x="400" y="490" text-anchor="middle" fill="#6d685f" font-family="Georgia,serif" font-size="38" letter-spacing="8">FYTLIST</text><text x="400" y="535" text-anchor="middle" fill="#9a9386" font-family="sans-serif" font-size="14" letter-spacing="4">CURATED EDIT</text></svg>',
   )
 
 export function EditorialImage({ src, alt, className = '', loading = 'lazy' }: EditorialImageProps) {

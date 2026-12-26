@@ -130,7 +130,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   heroImageUrl:
     'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90',
   affiliateDisclosure:
-    'Qualifying purchases made through affiliate links may earn StyleLoop a commission at no extra cost to you.',
+    'Qualifying purchases made through affiliate links may earn Fytlist a commission at no extra cost to you.',
   defaultAiTone: 'gen-z',
 }
 

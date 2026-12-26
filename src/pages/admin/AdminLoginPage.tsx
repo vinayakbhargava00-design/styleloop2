@@ -141,7 +141,7 @@ export function AdminLoginPage() {
         </h1>
         <p className="mt-2 text-xs text-taupe">
           {mode === 'login'
-            ? 'Authorized StyleLoop administrators only.'
+            ? 'Authorized Fytlist administrators only.'
             : 'Verify your email to receive a secure password reset link.'}
         </p>
       </div>

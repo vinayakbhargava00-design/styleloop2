@@ -167,7 +167,7 @@ function generateTemplateCopy(data: Partial<ExtractedProduct> & { platform: stri
     : ''
 
   const shortDescription = baseTitle
-    ? `${brand ? `${brand} · ` : ''}${cat}${sub}${colours ? ` in ${colours}` : ''}. Curated on StyleLoop.`
+    ? `${brand ? `${brand} · ` : ''}${cat}${sub}${colours ? ` in ${colours}` : ''}. Curated on Fytlist.`
     : ''
 
   const rawWords = `${baseTitle} ${cat} ${data.subcategory || ''} ${brand} ${colours}`
@@ -200,7 +200,7 @@ async function generateAiCopyWithLlm(
   const inferred = inferCategory(`${product.title || ''} ${product.description || ''}`)
 
   const prompt = [
-    `You are a fashion copywriter for StyleLoop, an Indian Gen-Z editorial fashion discovery platform.`,
+    `You are a fashion copywriter for Fytlist, an Indian Gen-Z editorial fashion discovery platform.`,
     `Tone: ${tone}.`,
     `STRICT RULE: NEVER invent prices, MRPs, discounts, fabrics, ratings, or specifications not present in the input facts.`,
     `Return ONLY valid JSON with keys: "title", "description", "shortDescription", "tags" (array of max 10 lowercase strings), "category", "subcategory".`,
@@ -368,7 +368,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
       signal: controller.signal,
       redirect: 'follow',
       headers: {
-        'User-Agent': 'StyleLoopCatalogMetadataBot/1.0 (+https://styleloop.app)',
+        'User-Agent': 'FytlistCatalogMetadataBot/1.0 (+https://styleloop.app)',
         Accept: 'text/html,application/xhtml+xml',
         'Accept-Language': 'en-IN,en;q=0.9',
       },
@@ -485,7 +485,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
 
   if (copy.aiSource === 'template') {
     warnings.push(
-      'AI Copy used StyleLoop’s built-in Gen-Z template generator (no GEMINI_API_KEY / OPENAI_API_KEY configured on server).',
+      'AI Copy used Fytlist’s built-in Gen-Z template generator (no GEMINI_API_KEY / OPENAI_API_KEY configured on server).',
     )
   }
   if (!process.env.AMAZON_PAAPI_ACCESS_KEY && platform === 'Amazon') {

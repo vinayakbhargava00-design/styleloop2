@@ -24,7 +24,7 @@ export function ShopPage() {
     <CatalogListing
       title="All Products"
       kicker="The Complete Edit"
-      description="Explore every curated contemporary piece, traditional silhouette, sneaker, and accessory available on StyleLoop."
+      description="Explore every curated contemporary piece, traditional silhouette, sneaker, and accessory available on Fytlist."
       products={products}
     />
   )
@@ -564,7 +564,7 @@ export function SearchPage() {
 
   return (
     <CatalogListing
-      title={urlQuery ? `Search: “${urlQuery}”` : 'Search StyleLoop'}
+      title={urlQuery ? `Search: “${urlQuery}”` : 'Search Fytlist'}
       kicker="Typo-Tolerant Global Search"
       description="Searches product names, brands, categories, clothing types, colours, tags, and descriptions with smart fuzzy matching."
       products={products}

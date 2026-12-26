@@ -70,11 +70,11 @@ export function Header() {
           <Link to="/" className="group flex shrink-0 items-center gap-2 sm:gap-2.5 leading-none">
             <BrandLogoMark className="h-7 w-7 sm:h-8 sm:w-8 transition-transform duration-300 group-hover:scale-105" />
             <span className="block">
-              <span className="block font-display text-[23px] tracking-[0.12em] text-ink sm:text-[27px]">
-                STYLELOOP
+              <span className="block font-display text-[23px] tracking-[0.14em] text-ink sm:text-[27px]">
+                FYTLIST
               </span>
-              <span className="mt-1 block text-[7px] uppercase tracking-[0.34em] text-taupe group-hover:text-ink transition-colors">
-                Discover Your Loop
+              <span className="mt-1 block text-[7px] uppercase tracking-[0.3em] text-taupe group-hover:text-ink transition-colors">
+                Your Fit. Your List.
               </span>
             </span>
           </Link>
@@ -177,7 +177,7 @@ export function Header() {
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <span className="flex items-center gap-2">
               <BrandLogoMark className="h-6 w-6" />
-              <span className="font-display text-2xl tracking-[0.1em]">STYLELOOP</span>
+              <span className="font-display text-2xl tracking-[0.12em]">FYTLIST</span>
             </span>
             <button
               type="button"

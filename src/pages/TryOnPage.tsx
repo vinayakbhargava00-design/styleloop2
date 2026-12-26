@@ -128,13 +128,13 @@ export function TryOnPage() {
     <main className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
       <div className="mb-10 max-w-3xl">
         <p className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-champagne-deep">
-          <Sparkles size={13} /> StyleLab · Prompt-Based Try-On
+          <Sparkles size={13} /> Fytlist Studio · Prompt-Based Try-On
         </p>
         <h1 className="mt-2 font-display text-4xl text-ink sm:text-6xl">
           Virtual Try-On Guide
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-taupe sm:text-base">
-          No AI APIs run inside StyleLoop and your personal photos are never uploaded to our
+          No AI APIs run inside Fytlist and your personal photos are never uploaded to our
           servers. Download the garment references below and paste our product-specific prompt into
           your preferred external AI image tool.
         </p>
@@ -325,7 +325,7 @@ export function TryOnPage() {
 
           <p className="mt-4 flex items-center gap-2 text-[11px] text-taupe">
             <Lock size={13} className="shrink-0 text-champagne-deep" />
-            Privacy guarantee: Personal photos are never uploaded, processed, or stored by StyleLoop.
+            Privacy guarantee: Personal photos are never uploaded, processed, or stored by Fytlist.
           </p>
         </aside>
       </div>

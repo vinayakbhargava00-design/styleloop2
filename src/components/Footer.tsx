@@ -11,11 +11,11 @@ export function Footer() {
           <Link to="/" className="inline-flex items-center gap-2.5 leading-none group">
             <BrandLogoMark className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
             <span>
-              <span className="block font-display text-3xl tracking-[0.12em] text-ivory">
-                STYLELOOP
+              <span className="block font-display text-3xl tracking-[0.14em] text-ivory">
+                FYTLIST
               </span>
-              <span className="mt-1.5 block text-[8px] uppercase tracking-[0.34em] text-champagne/80">
-                Discover Your Loop
+              <span className="mt-1.5 block text-[8px] uppercase tracking-[0.3em] text-champagne/80">
+                Your Fit. Your List.
               </span>
             </span>
           </Link>
@@ -57,7 +57,7 @@ export function Footer() {
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
             <li><Link to="/reviews" className="hover:text-ivory transition">Reviews Policy</Link></li>
-            <li><Link to="/about" className="hover:text-ivory transition">About StyleLoop</Link></li>
+            <li><Link to="/about" className="hover:text-ivory transition">About Fytlist</Link></li>
             <li><Link to="/contact" className="hover:text-ivory transition">Contact</Link></li>
             <li><Link to="/privacy" className="hover:text-ivory transition">Privacy Policy</Link></li>
             <li><Link to="/affiliate" className="hover:text-ivory transition">Affiliate Disclosure</Link></li>
@@ -68,7 +68,7 @@ export function Footer() {
 
       <div className="border-t border-ivory/10 px-6 py-5 lg:px-10">
         <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-2 text-[11px] text-ivory/50 sm:flex-row sm:items-center">
-          <p>© {CURRENT_YEAR} StyleLoop · Independent Fashion Discovery Platform</p>
+          <p>© {CURRENT_YEAR} Fytlist · Independent Fashion Discovery Platform</p>
           <p>Discounts are labeled &ldquo;Verified&rdquo; only after live retailer confirmation. No fake reviews.</p>
         </div>
       </div>

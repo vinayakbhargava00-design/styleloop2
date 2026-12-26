@@ -120,7 +120,7 @@ export function HomePage() {
       <section className="relative overflow-hidden bg-ink text-ivory">
         <img
           src={siteSettings.heroImageUrl || HERO_IMG}
-          alt="StyleLoop editorial fashion campaign"
+          alt="Fytlist editorial fashion campaign"
           className="absolute inset-0 h-full w-full object-cover object-[50%_28%] opacity-75"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/40 to-ink/10" />
@@ -227,7 +227,7 @@ export function HomePage() {
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">StyleLoop Picks</p>
+              <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">Fytlist Picks</p>
               <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">Trending Now</h2>
             </div>
             <Link
@@ -437,7 +437,7 @@ export function HomePage() {
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-2">
           <div className="flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-20">
             <p className="text-[10px] uppercase tracking-[0.28em] text-ink/70">
-              StyleLab · Zero AI Uploads
+              Fytlist Studio · Zero AI Uploads
             </p>
             <h2 className="mt-3 font-display text-5xl leading-tight text-ink sm:text-6xl">
               See it on you.

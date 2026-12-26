@@ -37,7 +37,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
   const platform = String(body.platform || 'Retailer').trim()
 
   const prompt = [
-    `Write SEO-friendly fashion product copy for StyleLoop (Indian Gen-Z fashion discovery platform).`,
+    `Write SEO-friendly fashion product copy for Fytlist (Indian Gen-Z fashion discovery platform).`,
     `Tone: ${tone}.`,
     `NEVER invent prices, discounts, MRPs, or specs not listed below.`,
     `Return ONLY valid JSON: {"title": string, "description": string, "shortDescription": string, "tags": string[], "category": string, "subcategory": string}.`,
