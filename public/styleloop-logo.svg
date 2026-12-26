@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <mask id="sl-weave-logo">
+      <rect width="64" height="64" fill="#FFFFFF" />
+      <path
+        d="M25.8 32C33 34.2 38.8 37.8 38 43.2"
+        stroke="#000000"
+        stroke-width="9"
+        stroke-linecap="butt"
+      />
+    </mask>
+  </defs>
+  <g mask="url(#sl-weave-logo)" stroke="#141311" stroke-linecap="butt">
+    <path d="M37 12.6V51.5" stroke-width="4.6" />
+    <path d="M34.7 49.4H53.5" stroke-width="4.2" />
+    <path d="M32.2 12.6H41.8" stroke-width="2.1" />
+  </g>
+  <path
+    d="M30.4 17.8C28 11.2 18.4 10.6 13.8 16.4C9.6 21.7 12.6 28.2 22.2 31C32.8 34 39.6 38.2 37.4 44.8C35 51.2 20.6 52.2 11.6 46.2"
+    stroke="#141311"
+    stroke-width="4.6"
+    stroke-linecap="butt"
+    stroke-linejoin="round"
+  />
+</svg>
