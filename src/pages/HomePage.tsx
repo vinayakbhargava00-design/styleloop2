@@ -4,8 +4,9 @@ import { EditorialImage } from '../components/EditorialImage'
 import { ProductCard } from '../components/ProductCard'
 import { SearchAutocomplete } from '../components/SearchAutocomplete'
 import { useStore } from '../context/StoreContext'
-import { formatShortDate, getDaysRemaining } from '../lib/format'
+import { formatShortDate, getDaysRemaining, getVerifiedDiscountPercent } from '../lib/format'
 import { TRADITIONAL_CATEGORY_NAMES } from '../lib/filterSort'
+import type { Product } from '../types'
 
 const HERO_IMG =
   'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90'
@@ -22,19 +23,89 @@ const CATEGORY_CARDS = [
 export function HomePage() {
   const { products, activeCollections, loading, siteSettings } = useStore()
 
+  // Strictly showcase in-stock, priced, photo-ready items on the homepage;
+  // prioritize verified affiliate links first so prime slots actually convert.
   const published = products.filter((p) => p.published)
-  const trending = published.filter((p) => p.isTrending || p.featured).slice(0, 4)
-  const newArrivals = [...published]
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 4)
-  const under499 = published.filter((p) => p.price <= 499).slice(0, 4)
-  const under999 = published.filter((p) => p.price > 499 && p.price <= 999).slice(0, 4)
-  const womenHighlights = published
-    .filter((p) => p.audience === 'Women' && ['Dresses', 'Sarees', 'Kurtis', 'Co-ord Sets'].includes(p.category))
-    .slice(0, 4)
-  const traditionalHighlights = published
-    .filter((p) => TRADITIONAL_CATEGORY_NAMES.has(p.category))
-    .slice(0, 4)
+  const showcaseReady = published.filter(
+    (p) => p.inStock && p.price > 0 && p.images.length > 0,
+  )
+
+  const rankShowcase = (a: Product, b: Product) => {
+    const aVer = a.affiliateVerified ? 1 : 0
+    const bVer = b.affiliateVerified ? 1 : 0
+    if (aVer !== bVer) return bVer - aVer
+    if (b.popularityScore !== a.popularityScore) return b.popularityScore - a.popularityScore
+    const aDisc = getVerifiedDiscountPercent(a.price, a.originalPrice, a.discountVerified) || 0
+    const bDisc = getVerifiedDiscountPercent(b.price, b.originalPrice, b.discountVerified) || 0
+    if (bDisc !== aDisc) return bDisc - aDisc
+    return b.rating - a.rating
+  }
+
+  // Deduplicate across homepage rows so shoppers discover 24 distinct pieces as they scroll.
+  const usedIds = new Set<string>()
+  const pickUnique = (pool: Product[], count: number): Product[] => {
+    const sorted = [...pool].sort(rankShowcase)
+    const fresh = sorted.filter((p) => !usedIds.has(p.id))
+    const chosen = fresh.slice(0, count)
+    if (chosen.length < count) {
+      for (const p of sorted) {
+        if (chosen.length >= count) break
+        if (!chosen.some((x) => x.id === p.id)) chosen.push(p)
+      }
+    }
+    chosen.forEach((p) => usedIds.add(p.id))
+    return chosen
+  }
+
+  // 1. Trending Now: balanced 2 Women + 2 Men/Unisex Gen-Z hero picks
+  const trendingPool = showcaseReady.filter((p) => p.isTrending || p.featured)
+  const trendingWomen = pickUnique(
+    trendingPool.filter((p) => p.audience === 'Women'),
+    2,
+  )
+  const trendingMen = pickUnique(
+    trendingPool.filter((p) => p.audience === 'Men' || p.audience === 'Unisex'),
+    2,
+  )
+  const trending = [
+    ...(trendingWomen[0] ? [trendingWomen[0]] : []),
+    ...(trendingMen[0] ? [trendingMen[0]] : []),
+    ...(trendingWomen[1] ? [trendingWomen[1]] : []),
+    ...(trendingMen[1] ? [trendingMen[1]] : []),
+  ]
+  if (trending.length < 4) {
+    trending.push(...pickUnique(showcaseReady, 4 - trending.length))
+  }
+
+  // 2. Just Added / New Arrivals: newest verified in-stock drops not already shown
+  const newArrivals = pickUnique(
+    [...showcaseReady]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 14),
+    4,
+  )
+
+  // 3. Budget steals (verified affiliate links first, never repeated)
+  const under499 = pickUnique(
+    showcaseReady.filter((p) => p.price <= 499),
+    4,
+  )
+  const under999 = pickUnique(
+    showcaseReady.filter((p) => p.price > 499 && p.price <= 999),
+    4,
+  )
+
+  // 4. Dedicated Women's Wardrobe (mix of western, dresses, tops, ethnic)
+  const womenHighlights = pickUnique(
+    showcaseReady.filter((p) => p.audience === 'Women'),
+    4,
+  )
+
+  // 5. Traditional Heritage Wear (strictly in-stock ethnic pieces, zero duplicate kurtas)
+  const traditionalHighlights = pickUnique(
+    showcaseReady.filter((p) => TRADITIONAL_CATEGORY_NAMES.has(p.category)),
+    4,
+  )
 
   const featuredCampaign =
     activeCollections.find((c) => c.featuredOnHome && c.collectionType === 'festive') ||
@@ -151,6 +222,37 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Trending Now — First high-converting product grid (2 Women + 2 Men/Streetwear, 100% in-stock) */}
+      <section className="border-y border-line bg-ivory py-16 lg:py-22">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">StyleLoop Picks</p>
+              <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">Trending Now</h2>
+            </div>
+            <Link
+              to="/trending"
+              className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink hover:text-champagne-deep hover:border-champagne-deep"
+            >
+              View Trending <ArrowRight size={14} />
+            </Link>
+          </div>
+          {loading && published.length === 0 ? (
+            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="skeleton-shimmer aspect-[3/4]" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+              {trending.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Festive Offers Promotional Banner (auto-hidden when expired!) */}
       {featuredCampaign && (
         <section className="bg-sand/80 py-14 lg:py-20">
@@ -229,37 +331,6 @@ export function HomePage() {
           {womenHighlights.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
-        </div>
-      </section>
-
-      {/* Trending Now */}
-      <section className="border-y border-line bg-ivory py-16 lg:py-22">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">StyleLoop Picks</p>
-              <h2 className="mt-1.5 font-display text-4xl text-ink sm:text-5xl">Trending Now</h2>
-            </div>
-            <Link
-              to="/trending"
-              className="inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[11px] uppercase tracking-[0.16em] text-ink hover:text-champagne-deep hover:border-champagne-deep"
-            >
-              View Trending <ArrowRight size={14} />
-            </Link>
-          </div>
-          {loading && published.length === 0 ? (
-            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="skeleton-shimmer aspect-[3/4]" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {trending.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
