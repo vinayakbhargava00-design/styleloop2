@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Heart, Menu, Search, User, X, ChevronRight } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
+import { BrandLogoMark } from './BrandLogo'
 import { SearchAutocomplete } from './SearchAutocomplete'
 
 const PRIMARY_LINKS = [
@@ -66,12 +67,15 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-ivory/95 backdrop-blur-md">
         <div className="mx-auto flex h-[74px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           {/* Brand */}
-          <Link to="/" className="shrink-0 leading-none group">
-            <span className="block font-display text-[25px] tracking-[0.12em] text-ink sm:text-[27px]">
-              STYLELOOP
-            </span>
-            <span className="mt-1.5 block text-[7px] uppercase tracking-[0.34em] text-taupe group-hover:text-ink transition-colors">
-              Discover Your Loop
+          <Link to="/" className="group flex shrink-0 items-center gap-2 sm:gap-2.5 leading-none">
+            <BrandLogoMark className="h-7 w-7 sm:h-8 sm:w-8 transition-transform duration-300 group-hover:scale-105" />
+            <span className="block">
+              <span className="block font-display text-[23px] tracking-[0.12em] text-ink sm:text-[27px]">
+                STYLELOOP
+              </span>
+              <span className="mt-1 block text-[7px] uppercase tracking-[0.34em] text-taupe group-hover:text-ink transition-colors">
+                Discover Your Loop
+              </span>
             </span>
           </Link>
 
@@ -171,7 +175,10 @@ export function Header() {
       >
         <div className="sl-drawer-panel ml-auto flex h-full w-[min(86dvw,380px)] flex-col bg-ivory shadow-2xl">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
-            <span className="font-display text-2xl tracking-[0.1em]">STYLELOOP</span>
+            <span className="flex items-center gap-2">
+              <BrandLogoMark className="h-6 w-6" />
+              <span className="font-display text-2xl tracking-[0.1em]">STYLELOOP</span>
+            </span>
             <button
               type="button"
               onClick={closeMenu}

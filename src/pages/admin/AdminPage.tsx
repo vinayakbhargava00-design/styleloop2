@@ -19,6 +19,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useStore } from '../../context/StoreContext'
+import { BrandLogoMark } from '../../components/BrandLogo'
 import {
   type AdminProfile,
   bulkUpdateProductCategory,
@@ -245,7 +246,10 @@ export function AdminPage() {
         {/* Sidebar */}
         <aside className="flex flex-col bg-ink p-5 text-ivory sm:p-6">
           <div className="border-b border-ivory/15 pb-5">
-            <p className="font-display text-2xl tracking-[0.08em]">StyleLoop</p>
+            <p className="flex items-center gap-2 font-display text-2xl tracking-[0.08em]">
+              <BrandLogoMark className="h-6 w-6" />
+              <span>StyleLoop</span>
+            </p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-champagne">
               Full-Access Admin
             </p>

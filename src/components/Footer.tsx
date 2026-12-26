@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { BrandLogoMark } from './BrandLogo'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -7,12 +8,15 @@ export function Footer() {
     <footer className="bg-ink text-ivory">
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-4 lg:px-10">
         <div>
-          <Link to="/" className="inline-block leading-none">
-            <span className="block font-display text-3xl tracking-[0.12em] text-ivory">
-              STYLELOOP
-            </span>
-            <span className="mt-2 block text-[8px] uppercase tracking-[0.34em] text-champagne/80">
-              Discover Your Loop
+          <Link to="/" className="inline-flex items-center gap-2.5 leading-none group">
+            <BrandLogoMark className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
+            <span>
+              <span className="block font-display text-3xl tracking-[0.12em] text-ivory">
+                STYLELOOP
+              </span>
+              <span className="mt-1.5 block text-[8px] uppercase tracking-[0.34em] text-champagne/80">
+                Discover Your Loop
+              </span>
             </span>
           </Link>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/65">
