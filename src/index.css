@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #f7f5ef;
-  --color-ivory: #fbfaf6;
-  --color-sand: #ede7da;
-  --color-linen: #e5ddd0;
-  --color-champagne: #d7c6a7;
-  --color-champagne-deep: #b89e74;
-  --color-ink: #171715;
-  --color-espresso: #23211d;
-  --color-taupe: #6d685f;
-  --color-line: #ddd8cc;
+  --color-cream: #F7F5F0;
+  --color-ivory: #FFFFFF;
+  --color-sand: #EDEAE2;
+  --color-linen: #E3DED4;
+  --color-champagne: #DECBB2;
+  --color-champagne-deep: #702B3B;
+  --color-burgundy: #702B3B;
+  --color-burgundy-deep: #58202D;
+  --color-ink: #171717;
+  --color-espresso: #262523;
+  --color-taupe: #88847F;
+  --color-line: #E4DFD5;
   --font-display: 'Italiana', Georgia, serif;
   --font-editorial: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
@@ -18,16 +20,17 @@
 
 :root {
   color-scheme: light;
-  --ink: #171715;
-  --espresso: #23211d;
-  --cream: #f7f5ef;
-  --ivory: #fbfaf6;
-  --sand: #ede7da;
-  --linen: #e5ddd0;
-  --champagne: #d7c6a7;
-  --champagne-deep: #b89e74;
-  --taupe: #6d685f;
-  --line: #ddd8cc;
+  --ink: #171717;
+  --espresso: #262523;
+  --cream: #F7F5F0;
+  --ivory: #FFFFFF;
+  --sand: #EDEAE2;
+  --linen: #E3DED4;
+  --champagne: #DECBB2;
+  --champagne-deep: #702B3B;
+  --burgundy: #702B3B;
+  --taupe: #88847F;
+  --line: #E4DFD5;
   --font-display: 'Italiana', Georgia, serif;
   --font-editorial: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
@@ -36,6 +39,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     background-color: var(--cream);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -122,9 +126,14 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #ede7da 25%, #f5f1e8 50%, #ede7da 75%);
+  background: linear-gradient(90deg, #EDEAE2 25%, #F7F5F0 50%, #EDEAE2 75%);
   background-size: 200% 100%;
   animation: subtleShimmer 1.6s ease-in-out infinite;
+}
+
+/* Native form validation feedback only after user interaction */
+.sl-input:user-invalid {
+  border-color: #702B3B;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -134,11 +143,6 @@
   .animate-fade-up,
   .skeleton-shimmer {
     animation: none;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
   }
 }
 

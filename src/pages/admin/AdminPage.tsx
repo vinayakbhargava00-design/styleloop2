@@ -248,7 +248,7 @@ export function AdminPage() {
           <div className="border-b border-ivory/15 pb-5">
             <p className="flex items-center gap-2 font-display text-2xl tracking-[0.08em]">
               <BrandLogoMark className="h-6 w-6" />
-              <span>Fytlist</span>
+              <span>STYLELOOP</span>
             </p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-champagne">
               Full-Access Admin

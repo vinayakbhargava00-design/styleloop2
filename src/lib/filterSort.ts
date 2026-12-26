@@ -35,7 +35,7 @@ export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product)
     label: 'Kurtis',
     slug: 'kurtis',
     filter: (p) => p.audience === 'Women' && p.category === 'Kurtis',
-    image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=900&q=85',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/chikankari-embroidered-short-kurti-purple.jpg',
   },
   {
     label: 'Sarees',
@@ -69,28 +69,28 @@ export const TRADITIONAL_CATEGORIES: { label: string; slug: string; filter: (p: 
   {
     label: "Men's Kurta",
     slug: 'mens-kurta',
-    subtitle: 'Handloom linen & embroidered kurtas',
+    subtitle: 'Handloom cotton & festive kurtas',
     filter: (p) => p.category === "Men's Kurta" || (p.audience === 'Men' && p.subcategory === "Men's Kurta"),
-    image: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=900&q=85',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b0cg23g9p6.jpg',
   },
   {
     label: 'Sherwani',
     slug: 'sherwani',
     subtitle: 'Ceremonial silk & zari tailoring',
     filter: (p) => p.category === 'Sherwani' || p.subcategory === 'Sherwani',
-    image: 'https://images.unsplash.com/photo-1610030469668-935105a9e154?auto=format&fit=crop&w=900&q=85',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/1798179047452-zut3xy4.png',
   },
   {
     label: 'Ethnic Jackets',
     slug: 'ethnic-jackets',
-    subtitle: 'Nehru jackets & woven bundi vests',
+    subtitle: 'Nehru jackets & layered ethnic sets',
     filter: (p) => p.category === 'Ethnic Jackets' || p.subcategory === 'Ethnic Jackets',
-    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/1798174570771-vjsa7f3.png',
   },
   {
     label: "Women's Sarees",
     slug: 'womens-sarees',
-    subtitle: 'Banarasi silk, organza & zari drapes',
+    subtitle: 'Mulmul cotton, organza & zari drapes',
     filter: (p) => p.category === 'Sarees',
     image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
   },
@@ -111,34 +111,35 @@ export const TRADITIONAL_CATEGORIES: { label: string; slug: string; filter: (p: 
   {
     label: 'Salwar Suits',
     slug: 'salwar-suits',
-    subtitle: 'Palazzo, straight-cut & sharara sets',
-    filter: (p) => p.category === 'Salwar Suits',
-    image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=85',
+    subtitle: 'Palazzo, kurta & sharara sets',
+    filter: (p) =>
+      p.category === 'Salwar Suits' ||
+      (p.category === 'Co-ord Sets' && /kurta|palazzo|ethnic/i.test(`${p.name} ${p.subcategory}`)),
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b0hsm8xpgs.jpg',
   },
   {
     label: 'Kurtis',
     slug: 'kurtis',
     subtitle: 'Chikankari & everyday cotton kurtis',
     filter: (p) => p.category === 'Kurtis',
-    image: 'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=900&q=85',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/chikankari-embroidered-short-kurti-purple.jpg',
   },
   {
     label: 'Festive Wear',
     slug: 'festive-wear',
     subtitle: 'Diwali, puja & celebration edits',
-    filter: (p) =>
-      p.tags.some((t) => ['festive', 'diwali', 'celebration', 'puja'].includes(t.toLowerCase())) ||
-      (p.occasion || '').toLowerCase().includes('festive'),
-    image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
+    filter: (p) => isTraditionalProduct(p),
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b096ycdpqk.jpg',
   },
   {
     label: 'Wedding Wear',
     slug: 'wedding-wear',
     subtitle: 'Reception, sangeet & bridal attire',
     filter: (p) =>
-      p.tags.some((t) => ['wedding', 'bridal', 'groom', 'sangeet', 'ceremony'].includes(t.toLowerCase())) ||
-      (p.occasion || '').toLowerCase().includes('wedding'),
-    image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&q=85',
+      isTraditionalProduct(p) &&
+      (p.tags.some((t) => ['wedding', 'bridal', 'groom', 'sangeet', 'ceremony', 'festive'].includes(t.toLowerCase())) ||
+        /wedding|festive/i.test(p.occasion || '')),
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/kashi-house-chikankari-kurti-plum.jpg',
   },
 ]
 
@@ -152,6 +153,27 @@ export const TRADITIONAL_CATEGORY_NAMES = new Set([
   'Salwar Suits',
   'Kurtis',
 ])
+
+const WESTERN_EXCLUDE_FOR_TRADITIONAL = new Set([
+  'Dresses',
+  'Tops',
+  'T-Shirts',
+  'Shirts',
+  'Hoodies',
+  'Bottoms',
+  'Sneakers',
+  'Accessories',
+  'Footwear',
+])
+
+export function isTraditionalProduct(p: Product): boolean {
+  if (TRADITIONAL_CATEGORY_NAMES.has(p.category)) return true
+  if (p.category === 'Co-ord Sets' && /kurta|palazzo|ethnic|salwar/i.test(`${p.name} ${p.subcategory}`)) {
+    return true
+  }
+  if (WESTERN_EXCLUDE_FOR_TRADITIONAL.has(p.category)) return false
+  return p.tags.some((t) => ['traditional', 'ethnic', 'wedding', 'kurta', 'saree', 'kurti'].includes(t.toLowerCase()))
+}
 
 export function matchesAudience(product: Product, audience: FilterState['audience']): boolean {
   if (audience === 'All') return true

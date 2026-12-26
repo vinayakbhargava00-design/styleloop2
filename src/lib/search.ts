@@ -4,6 +4,7 @@ import type { Product } from '../types'
 const FASHION_ALIASES: Record<string, string[]> = {
   tshirt: ['t-shirt', 'tee', 'tees', 'tshrt', 't shirt', 't shrt'],
   oversized: ['oversizd', 'ovrszd', 'over size', 'oversize', 'baggy', 'relaxed'],
+  relaxed: ['weekend', 'weekend outfit', 'weekend outfits', 'lounge', 'travel'],
   kurta: ['kurt', 'kurtha', 'kutra', 'kurthi'],
   kurti: ['kurti', 'kurt', 'kurthi', 'tunic'],
   saree: ['sare', 'sari', 'saari', 'saree', 'sarees', 'saris'],
@@ -149,7 +150,12 @@ function buildProductFields(product: Product): FieldWeight[] {
   ]
 }
 
-function scoreSingleTermAgainstField(term: string, termCompact: string, field: FieldWeight): number {
+function scoreSingleTermAgainstField(
+  term: string,
+  termCompact: string,
+  field: FieldWeight,
+  exactOnly = false,
+): number {
   if (!field.text || !term) return 0
 
   // Exact word or phrase match
@@ -183,12 +189,15 @@ function scoreSingleTermAgainstField(term: string, termCompact: string, field: F
     }
     // Prefix match ("kurt" -> "kurta" / "kurti", "sare" -> "saree")
     if (termCompact.length >= 3 && token.startsWith(termCompact)) {
+      if (exactOnly && token !== `${termCompact}s` && token !== `${termCompact}es` && termCompact.length < 5) {
+        continue
+      }
       const ratio = termCompact.length / token.length
       best = Math.max(best, (6.5 + ratio * 2.5) * field.weight)
       continue
     }
-    // Fuzzy edit distance match ("snekers" -> "sneakers", "oversizd" -> "oversized", "hoodi" -> "hoodie")
-    if (maxDist > 0 && Math.abs(token.length - termCompact.length) <= maxDist) {
+    // Fuzzy edit distance match only on original query tokens (never re-fuzzy expanded synonyms)
+    if (!exactOnly && maxDist > 0 && Math.abs(token.length - termCompact.length) <= maxDist) {
       const dist = editDistance(termCompact, token)
       if (dist <= maxDist) {
         const similarity = 1 - dist / Math.max(token.length, termCompact.length)
@@ -257,9 +266,9 @@ export function scoreProductMatch(product: Product, rawQuery: string): number {
         const vNorm = normalizeText(variant)
         const vComp = vNorm.replace(/\s+/g, '')
         for (const field of fields) {
-          // Only boost canonical expansion strongly against core fields
-          if (field.weight >= 5) {
-            const s = scoreSingleTermAgainstField(vNorm, vComp, field)
+          // Only boost canonical expansion against structured fields (never re-fuzzy synonyms)
+          if (field.weight >= 6) {
+            const s = scoreSingleTermAgainstField(vNorm, vComp, field, true)
             if (s > aliasHitScore) aliasHitScore = s
           }
         }
@@ -288,8 +297,8 @@ export function scoreProductMatch(product: Product, rawQuery: string): number {
         const vn = normalizeText(v)
         const vc = vn.replace(/\s+/g, '')
         for (const field of fields) {
-          if (field.weight < 5) continue
-          const s = scoreSingleTermAgainstField(vn, vc, field) * 0.85
+          if (field.weight < 6) continue
+          const s = scoreSingleTermAgainstField(vn, vc, field, true) * 0.85
           if (s > bestTokenScore) bestTokenScore = s
         }
       }

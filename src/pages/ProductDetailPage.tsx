@@ -435,8 +435,8 @@ export function ProductDetailPage() {
 
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-taupe">
             <ShieldCheck size={14} className="mt-0.5 shrink-0 text-champagne-deep" />
-            {hasAmazonAffiliate || hasFlipkartAffiliate || hasMyntraAffiliate || hasAjioAffiliate
-              ? 'Affiliate links are loaded directly from Fytlist’s database. Qualifying purchases may earn a commission at no extra cost to you.'
+              {hasAmazonAffiliate || hasFlipkartAffiliate || hasMyntraAffiliate || hasAjioAffiliate
+              ? 'Affiliate links are loaded directly from StyleLoop’s database. Qualifying purchases may earn a commission at no extra cost to you.'
               : hasAmazonDirectSource
                 ? 'Direct Amazon product link — add your SiteStripe/EarnKaro affiliate URL in /admin to track commissions.'
                 : 'Retailer search links only — no affiliate URL is configured for this item yet. Add live Amazon/Flipkart/Myntra/AJIO URLs in /admin.'}
@@ -496,7 +496,7 @@ export function ProductDetailPage() {
               <div className="mt-6 border border-line bg-ivory p-8">
                 <p className="font-display text-2xl text-ink">No moderated reviews yet</p>
                 <p className="mt-2 text-sm text-taupe">
-                  Fytlist never fabricates customer reviews. Real shopper reviews appear here
+                  StyleLoop never fabricates customer reviews. Real shopper reviews appear here
                   only after submission and admin approval.
                 </p>
               </div>

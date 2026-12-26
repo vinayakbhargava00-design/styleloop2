@@ -109,7 +109,7 @@ export function buildLocalTemplateCopy(input: {
     aiSource: 'template' as const,
     title: title.length > 70 ? `${title.slice(0, 67).trim()}…` : title,
     description: `${opener} ${middle} Tap Shop Now to check live pricing, size charts, and delivery on ${platform}.`.trim(),
-    shortDescription: `${brand ? `${brand} · ` : ''}${category}${colours.length ? ` in ${colours.slice(0, 2).join('/')}` : ''}. Curated on Fytlist.`,
+    shortDescription: `${brand ? `${brand} · ` : ''}${category}${colours.length ? ` in ${colours.slice(0, 2).join('/')}` : ''}. Curated on StyleLoop.`,
     tags,
     category,
     subcategory,

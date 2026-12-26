@@ -48,7 +48,7 @@ function mapDbProduct(
     category: categoryName,
     subcategory: row.subcategory || '',
     brandId: row.brand_id || null,
-    brand: row.brand || 'Fytlist',
+    brand: row.brand || 'StyleLoop',
     audience: (row.audience === 'Men' || row.audience === 'Women' ? row.audience : 'Unisex'),
     price: Number(row.price) || 0,
     originalPrice: row.original_price !== null && row.original_price !== undefined ? Number(row.original_price) : null,
@@ -199,7 +199,7 @@ export async function loadCatalog(options?: { includeUnpublished?: boolean }): P
     const reviews: Review[] = (revRes.data || []).map((r: any) => ({
       id: r.id,
       productId: r.product_id,
-      authorName: r.author_name || 'Fytlist Shopper',
+      authorName: r.author_name || 'StyleLoop Shopper',
       rating: Number(r.rating) || 0,
       title: r.title || '',
       body: r.body || '',
@@ -244,17 +244,22 @@ export async function recordAffiliateClick(
   platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO',
   source = 'product_detail',
 ): Promise<void> {
-  // Prefer Vercel serverless endpoint when deployed
-  try {
-    const res = await fetch('/api/click', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId, platform, source }),
-      keepalive: true,
-    })
-    if (res.ok) return
-  } catch {
-    // Fallback to direct Supabase insert (e.g. local Vite dev server without /api)
+  // Prefer Vercel serverless endpoint when deployed (avoid 404 console noise on static Vite preview/dev)
+  const isLocalStatic =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+  if (!isLocalStatic) {
+    try {
+      const res = await fetch('/api/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, platform, source }),
+        keepalive: true,
+      })
+      if (res.ok) return
+    } catch {
+      // Fallback to direct Supabase insert below
+    }
   }
 
   if (supabase && UUID_RE.test(productId)) {
@@ -295,7 +300,7 @@ export async function submitReview(input: {
   }
   const { error } = await supabase.from('reviews').insert({
     product_id: input.productId,
-    author_name: input.authorName.trim() || 'Fytlist Shopper',
+    author_name: input.authorName.trim() || 'StyleLoop Shopper',
     rating: Math.min(5, Math.max(1, Math.round(input.rating))),
     title: input.title.trim(),
     body: input.body.trim(),

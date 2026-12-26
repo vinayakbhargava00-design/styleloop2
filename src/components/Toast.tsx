@@ -7,7 +7,7 @@ export function ToastRegion() {
 
   return (
     <div
-      className="pointer-events-none fixed bottom-5 right-5 z-[100] flex max-w-sm flex-col gap-2"
+      className="pointer-events-none fixed bottom-20 right-4 z-[100] flex max-w-sm flex-col gap-2 lg:bottom-5 lg:right-5"
       aria-live="polite"
       aria-atomic="true"
     >

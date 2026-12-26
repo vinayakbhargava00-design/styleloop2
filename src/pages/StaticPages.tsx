@@ -16,7 +16,7 @@ function EditorialShell({
   return (
     <main className="mx-auto max-w-4xl px-5 py-16 sm:px-8 lg:py-24">
       <div className="mb-10 border-b border-line pb-8 text-center">
-        <p className="text-[10px] uppercase tracking-[0.26em] text-taupe">{kicker}</p>
+        <p className="text-[10px] uppercase tracking-[0.26em] text-burgundy">{kicker}</p>
         <h1 className="mt-2 font-display text-4xl text-ink sm:text-6xl">{title}</h1>
       </div>
       <div className="space-y-5 text-base leading-relaxed text-espresso/85">{children}</div>
@@ -44,7 +44,7 @@ export function ReviewsHubPage() {
         <div className="space-y-2 text-sm text-taupe">
           <p className="font-medium text-ink">Zero Fabricated Reviews</p>
           <p>
-            Fytlist never publishes generated or unmoderated reviews. Every review submitted on a
+            StyleLoop never publishes generated or unmoderated reviews. Every review submitted on a
             product page enters our moderation queue in the Admin Dashboard before going live.
           </p>
         </div>
@@ -58,7 +58,7 @@ export function ReviewsHubPage() {
               <article key={r.id} className="border border-line bg-ivory p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                    <Star size={13} className="fill-champagne-deep text-champagne-deep" />
+                    <Star size={13} className="fill-burgundy text-burgundy" />
                     {r.rating}/5 · {r.authorName}
                   </span>
                   <span className="text-taupe">{formatShortDate(r.createdAt)}</span>
@@ -66,7 +66,7 @@ export function ReviewsHubPage() {
                 {p && (
                   <Link
                     to={`/product/${p.slug || p.id}`}
-                    className="mt-1 inline-block text-xs uppercase tracking-[0.14em] text-champagne-deep underline underline-offset-4"
+                    className="mt-1 inline-block text-xs uppercase tracking-[0.14em] text-burgundy underline underline-offset-4"
                   >
                     {p.name}
                   </Link>
@@ -88,20 +88,21 @@ export function ReviewsHubPage() {
 
 export function AboutPage() {
   return (
-    <EditorialShell kicker="Our Story" title="About Fytlist">
+    <EditorialShell kicker="Our Story" title="About StyleLoop">
       <p>
-        Fytlist is an independent fashion discovery platform designed around a quiet conviction:
-        great style should feel editorial, intentional, and accessible across budgets.
+        StyleLoop is an independent fashion discovery platform designed around a clear belief:
+        sharp, editorial style should feel effortless, inspiring, and genuinely affordable.
       </p>
       <p>
-        We curate contemporary western essentials, heritage Indian traditional clothing, sneakers,
-        accessories, and seasonal festive edits across trusted online retailers. Fytlist does not
-        process payments — purchases happen directly on Amazon, Flipkart, Myntra, or AJIO.
+        We handpick contemporary western essentials, heritage Indian traditional outfits, sneakers,
+        accessories, and seasonal festive edits across trusted online retailers. StyleLoop does not
+        hold inventory or process payments — purchases happen directly on Amazon, Flipkart, Myntra,
+        or AJIO.
       </p>
       <p>
-        Our platform prioritizes honesty: discounts are only marked verified when confirmed by an
-        administrator, reviews are moderated rather than fabricated, and virtual try-on keeps your
-        personal photos entirely on your device.
+        Our platform prioritizes transparency: discounts are marked verified only when confirmed
+        against live listings, shopper reviews are human-moderated rather than generated, and our
+        prompt-based Virtual Try-On keeps your personal photographs completely on your own device.
       </p>
     </EditorialShell>
   )
@@ -115,8 +116,8 @@ export function ContactPage() {
         <div className="border border-line bg-ivory p-10 text-center">
           <h2 className="font-display text-3xl text-ink">Message noted</h2>
           <p className="mt-2 text-sm text-taupe">
-            Connect an email or serverless contact endpoint (e.g., Resend) in Vercel to deliver
-            messages directly to your inbox.
+            Your note has been recorded in this session. Connect an email endpoint in Vercel when
+            ready for direct inbox routing.
           </p>
         </div>
       ) : (
@@ -131,7 +132,7 @@ export function ContactPage() {
             Name
             <input
               required
-              className="mt-1.5 h-11 w-full border border-line bg-cream px-3 text-sm text-ink focus:border-ink focus:outline-none"
+              className="sl-input mt-1.5 h-11 w-full border border-line bg-cream px-3 text-sm text-ink focus:border-ink focus:outline-none"
             />
           </label>
           <label className="block text-[10px] uppercase tracking-[0.16em] text-taupe">
@@ -139,7 +140,7 @@ export function ContactPage() {
             <input
               type="email"
               required
-              className="mt-1.5 h-11 w-full border border-line bg-cream px-3 text-sm text-ink focus:border-ink focus:outline-none"
+              className="sl-input mt-1.5 h-11 w-full border border-line bg-cream px-3 text-sm text-ink focus:border-ink focus:outline-none"
             />
           </label>
           <label className="block text-[10px] uppercase tracking-[0.16em] text-taupe">
@@ -147,12 +148,12 @@ export function ContactPage() {
             <textarea
               required
               rows={5}
-              className="mt-1.5 w-full border border-line bg-cream p-3 text-sm text-ink focus:border-ink focus:outline-none"
+              className="sl-input mt-1.5 w-full border border-line bg-cream p-3 text-sm text-ink focus:border-ink focus:outline-none"
             />
           </label>
           <button
             type="submit"
-            className="h-12 bg-ink px-8 text-[11px] uppercase tracking-[0.16em] text-ivory hover:bg-espresso cursor-pointer"
+            className="h-12 bg-ink px-8 text-[11px] uppercase tracking-[0.16em] text-ivory transition hover:bg-burgundy cursor-pointer"
           >
             Send Message
           </button>
@@ -166,14 +167,36 @@ export function PrivacyPage() {
   return (
     <EditorialShell kicker="Your Data" title="Privacy Policy">
       <p>
-        Wishlist selections are saved locally in your browser via `localStorage`. If you sign in
-        with Supabase Auth, wishlist items sync securely under Row Level Security policies scoped
-        to your account.
+        Wishlist selections and newsletter preferences are stored locally in your browser via{' '}
+        <code>localStorage</code>. When administrative users sign in via Supabase Auth, data access
+        is governed by strict Row Level Security policies.
       </p>
       <p>
-        Fytlist&apos;s prompt-based Virtual Try-On never uploads, processes, or stores personal
+        StyleLoop&apos;s prompt-based Virtual Try-On never uploads, processes, or stores personal
         photographs on our servers. Outbound affiliate click tracking records anonymous product ID,
-        retailer platform, and timestamp metadata for aggregate analytics.
+        retailer platform, and timestamp metadata for aggregate discovery insights.
+      </p>
+    </EditorialShell>
+  )
+}
+
+export function TermsPage() {
+  return (
+    <EditorialShell kicker="Platform Guidelines" title="Terms & Conditions">
+      <p>
+        StyleLoop operates solely as a fashion curation and affiliate discovery showcase. When you
+        click a shopping link, you are redirected to the respective third-party retailer (Amazon,
+        Flipkart, Myntra, or AJIO), whose own terms, pricing, availability, shipping, and return
+        policies apply.
+      </p>
+      <p>
+        While we keep catalog entries updated regularly, real-time prices, stock status, and
+        delivery estimates are confirmed on the merchant&apos;s checkout page. StyleLoop is not
+        liable for merchant pricing fluctuations or third-party fulfillment.
+      </p>
+      <p>
+        Editorial descriptions, curated prompts, and layout assets on StyleLoop are for personal
+        non-commercial fashion discovery only.
       </p>
     </EditorialShell>
   )
@@ -183,14 +206,47 @@ export function AffiliateDisclosurePage() {
   return (
     <EditorialShell kicker="Transparency" title="Affiliate Disclosure">
       <p>
-        Fytlist participates in affiliate discovery programs including Amazon Associates, Flipkart,
+        StyleLoop participates in affiliate discovery programs including Amazon Associates, Flipkart,
         Myntra, and AJIO. When you click an affiliate link and complete a qualifying purchase,
-        Fytlist may earn a small commission at no additional cost to you.
+        StyleLoop may earn a small commission at no additional cost to you.
       </p>
       <p>
         Demo preview products and retailer search links do not carry affiliate tracking URLs.
         Discounts labeled &ldquo;Verified&rdquo; reflect admin-confirmed pricing only.
       </p>
+    </EditorialShell>
+  )
+}
+
+export function HelpSupportPage() {
+  return (
+    <EditorialShell kicker="Customer Care" title="Help & Support">
+      <div className="space-y-6">
+        <div className="border border-line bg-ivory p-6">
+          <h2 className="font-display text-2xl text-ink">How does ordering work on StyleLoop?</h2>
+          <p className="mt-2 text-sm text-taupe">
+            StyleLoop curates standout pieces and links you directly to official merchant pages on
+            Amazon, Flipkart, Myntra, or AJIO. All payments, sizing exchanges, tracking, and returns
+            are handled safely through that retailer&apos;s checkout.
+          </p>
+        </div>
+
+        <div className="border border-line bg-ivory p-6">
+          <h2 className="font-display text-2xl text-ink">How does Prompt Try-On work?</h2>
+          <p className="mt-2 text-sm text-taupe">
+            Visit any product page and select <strong>Try This Outfit</strong>. Download the clean
+            garment photos and copy our pre-filled styling prompt into external tools like Gemini or
+            ChatGPT — StyleLoop never uploads your photos.
+          </p>
+        </div>
+
+        <div className="border border-line bg-ivory p-6">
+          <h2 className="font-display text-2xl text-ink">Need help with a broken link or listing?</h2>
+          <p className="mt-2 text-sm text-taupe">
+            Reach out via our <Link to="/contact" className="text-burgundy underline underline-offset-4">Contact page</Link> and include the product title so our editorial team can refresh pricing and availability.
+          </p>
+        </div>
+      </div>
     </EditorialShell>
   )
 }

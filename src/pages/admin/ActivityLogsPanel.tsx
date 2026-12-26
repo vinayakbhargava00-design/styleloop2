@@ -64,7 +64,7 @@ export function ActivityLogsPanel() {
   }, [logs, actionFilter, search])
 
   const handleExport = () => {
-    downloadCsv('fytlist-activity-logs.csv', [
+    downloadCsv('styleloop-activity-logs.csv', [
       ['Timestamp', 'Admin Name', 'Admin Email', 'Action', 'Entity Type', 'Target'],
       ...filtered.map((l) => [
         l.createdAt,

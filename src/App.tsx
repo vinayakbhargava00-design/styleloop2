@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { MobileBottomNav } from './components/MobileBottomNav'
 import { ToastRegion } from './components/Toast'
 import { StoreProvider } from './context/StoreContext'
 import { AdminLoginPage } from './pages/admin/AdminLoginPage'
@@ -27,8 +28,10 @@ import {
   AboutPage,
   AffiliateDisclosurePage,
   ContactPage,
+  HelpSupportPage,
   PrivacyPage,
   ReviewsHubPage,
+  TermsPage,
 } from './pages/StaticPages'
 import { TryOnPage } from './pages/TryOnPage'
 
@@ -67,7 +70,9 @@ function AppLayout() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/affiliate" element={<AffiliateDisclosurePage />} />
+          <Route path="/support" element={<HelpSupportPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
           <Route path="/admin" element={<AdminPage />} />
@@ -75,6 +80,7 @@ function AppLayout() {
         </Routes>
       </div>
       <Footer />
+      <MobileBottomNav />
       <ToastRegion />
     </div>
   )

@@ -121,16 +121,16 @@ export interface SiteSettings {
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   id: 'default',
-  announcementText: 'Festive Season Edit Now Live — Curated Diwali, Wedding & Occasion Wear',
+  announcementText: 'Discover your next favourite look. · Premium style. Smart prices.',
   announcementLink: '/festive',
-  heroKicker: 'Curated Fashion Discovery · V2',
-  heroTitle: 'Your Style.\nYour Budget.',
+  heroKicker: 'STYLELOOP EDITION · SEASONAL EDIT',
+  heroTitle: 'Style that speaks.\nPrices that make sense.',
   heroDescription:
-    'Editorial contemporary fashion, heritage Indian ethnic wear, and refined daily essentials curated from trusted retailers with transparent pricing.',
+    'Discover handpicked fashion, trending outfits and everyday essentials without overspending.',
   heroImageUrl:
-    'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=90',
+    'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1800&q=90',
   affiliateDisclosure:
-    'Qualifying purchases made through affiliate links may earn Fytlist a commission at no extra cost to you.',
+    'Qualifying purchases made through affiliate links may earn StyleLoop a commission at no extra cost to you.',
   defaultAiTone: 'gen-z',
 }
 

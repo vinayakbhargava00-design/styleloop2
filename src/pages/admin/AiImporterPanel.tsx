@@ -407,7 +407,7 @@ export function AiImporterPanel({
         description: draft.description.trim(),
         categoryName: draft.category.trim() || 'T-Shirts',
         subcategory: draft.subcategory.trim(),
-        brandName: draft.brand.trim() || 'Fytlist Curated',
+        brandName: draft.brand.trim() || 'StyleLoop Curated',
         audience: draft.audience,
         price: Math.round(priceNum),
         originalPrice: mrpNum && mrpNum > priceNum ? Math.round(mrpNum) : null,
@@ -452,7 +452,7 @@ export function AiImporterPanel({
 
       onToast(
         publish
-          ? `“${draft.title.trim()}” is now LIVE on Fytlist (no redeploy needed)!`
+          ? `“${draft.title.trim()}” is now LIVE on StyleLoop (no redeploy needed)!`
           : `Saved “${draft.title.trim()}” as Draft.`,
         'success',
       )

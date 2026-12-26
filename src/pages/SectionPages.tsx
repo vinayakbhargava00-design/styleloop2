@@ -12,8 +12,8 @@ import {
   getVerifiedDiscountPercent,
 } from '../lib/format'
 import {
+  isTraditionalProduct,
   TRADITIONAL_CATEGORIES,
-  TRADITIONAL_CATEGORY_NAMES,
   WOMEN_SECTIONS,
 } from '../lib/filterSort'
 import { getSuggestedKeywords } from '../lib/search'
@@ -24,7 +24,7 @@ export function ShopPage() {
     <CatalogListing
       title="All Products"
       kicker="The Complete Edit"
-      description="Explore every curated contemporary piece, traditional silhouette, sneaker, and accessory available on Fytlist."
+      description="Explore every curated contemporary piece, traditional silhouette, sneaker, and accessory available on StyleLoop."
       products={products}
     />
   )
@@ -169,13 +169,7 @@ export function TraditionalPage() {
   const activeSlug = searchParams.get('category') || 'all'
 
   const allTraditional = useMemo(
-    () =>
-      products.filter(
-        (p) =>
-          p.published &&
-          (TRADITIONAL_CATEGORY_NAMES.has(p.category) ||
-            p.tags.some((t) => ['traditional', 'ethnic', 'festive', 'wedding'].includes(t.toLowerCase()))),
-      ),
+    () => products.filter((p) => p.published && isTraditionalProduct(p)),
     [products],
   )
 
@@ -375,7 +369,7 @@ export function FestivePage() {
             return (
               <section key={campaign.id} id={campaign.slug} className="space-y-8">
                 <div className="grid grid-cols-1 overflow-hidden border border-line bg-ivory lg:grid-cols-[1.1fr_0.9fr]">
-                  <div className="relative min-h-[260px] lg:min-h-[340px]">
+                  <div className="relative h-[260px] sm:h-[320px] lg:h-[380px]">
                     <EditorialImage
                       src={campaign.bannerUrl}
                       alt={campaign.title}
@@ -496,21 +490,55 @@ export function TrendingPage() {
 
 export function BestDealsPage() {
   const { products } = useStore()
-  const [tier, setTier] = useState<'all' | '499' | '999' | 'verified'>('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const urlMax = searchParams.get('max')
+  const urlTier = searchParams.get('tier')
+  const tier: 'all' | '299' | '499' | '799' | '999' | 'verified' =
+    urlTier === 'verified'
+      ? 'verified'
+      : urlMax === '299' || urlMax === '499' || urlMax === '799' || urlMax === '999'
+        ? urlMax
+        : 'all'
+
+  const selectTier = (nextTier: 'all' | '299' | '499' | '799' | '999' | 'verified') => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('max')
+    next.delete('tier')
+    if (nextTier === 'verified') next.set('tier', 'verified')
+    else if (nextTier !== 'all') next.set('max', nextTier)
+    setSearchParams(next, { replace: true })
+  }
 
   const filtered = useMemo(() => {
-    if (tier === '499') return products.filter((p) => p.price <= 499)
-    if (tier === '999') return products.filter((p) => p.price <= 999)
-    if (tier === 'verified')
+    if (tier === '299' || tier === '499' || tier === '799' || tier === '999') {
+      const cap = Number(tier)
+      return products.filter((p) => p.price > 0 && p.price <= cap)
+    }
+    if (tier === 'verified') {
       return products.filter(
         (p) => getVerifiedDiscountPercent(p.price, p.originalPrice, p.discountVerified) !== null,
       )
+    }
     return products
   }, [products, tier])
 
+  const title =
+    tier === '299'
+      ? 'Under ₹299'
+      : tier === '499'
+        ? 'Under ₹499'
+        : tier === '799'
+          ? 'Under ₹799'
+          : tier === '999'
+            ? 'Under ₹999'
+            : tier === 'verified'
+              ? 'Verified Deals'
+              : 'Best Deals'
+
   return (
     <CatalogListing
-      title="Best Deals"
+      title={title}
       kicker="Smarter Spends"
       description="Browse budget-friendly finds and retailer-verified savings. We never invent or inflate original prices."
       bannerImage="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85"
@@ -521,7 +549,9 @@ export function BestDealsPage() {
           {(
             [
               ['all', 'All Value Finds'],
+              ['299', 'Under ₹299'],
               ['499', 'Under ₹499'],
+              ['799', 'Under ₹799'],
               ['999', 'Under ₹999'],
               ['verified', 'Verified Discounts Only'],
             ] as const
@@ -529,10 +559,10 @@ export function BestDealsPage() {
             <button
               key={id}
               type="button"
-              onClick={() => setTier(id)}
+              onClick={() => selectTier(id)}
               aria-pressed={tier === id}
-              className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer ${
-                tier === id ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-ink'
+              className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                tier === id ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-burgundy'
               }`}
             >
               {label}
@@ -564,7 +594,7 @@ export function SearchPage() {
 
   return (
     <CatalogListing
-      title={urlQuery ? `Search: “${urlQuery}”` : 'Search Fytlist'}
+      title={urlQuery ? `Search: “${urlQuery}”` : 'Search StyleLoop'}
       kicker="Typo-Tolerant Global Search"
       description="Searches product names, brands, categories, clothing types, colours, tags, and descriptions with smart fuzzy matching."
       products={products}

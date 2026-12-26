@@ -84,9 +84,15 @@ export function getRetailerSearchUrl(
   product: Product,
   platform: 'Amazon' | 'Flipkart' | 'Myntra' | 'AJIO',
 ): string {
-  const query = encodeURIComponent(`${product.brand} ${product.name}`.trim())
+  const brandClean = product.brand.trim()
+  const nameClean = product.name.trim()
+  const combined =
+    brandClean && !nameClean.toLowerCase().includes(brandClean.toLowerCase())
+      ? `${brandClean} ${nameClean}`
+      : nameClean || brandClean
+  const query = encodeURIComponent(combined)
   if (platform === 'Myntra') {
-    return `https://www.myntra.com/${encodeURIComponent(`${product.brand} ${product.name}`.trim().toLowerCase().replace(/\s+/g, '-'))}`
+    return `https://www.myntra.com/${encodeURIComponent(combined.toLowerCase().replace(/\s+/g, '-'))}`
   }
   if (platform === 'AJIO') {
     return `https://www.ajio.com/search/?text=${query}`

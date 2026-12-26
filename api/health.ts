@@ -13,7 +13,7 @@ export default function handler(_req: VercelReq, res: VercelRes) {
 
   res.status(200).json({
     ok: true,
-    service: 'Fytlist V2 API',
+    service: 'StyleLoop V3 API',
     supabaseConfigured,
     serverKeyConfigured,
     timestamp: new Date().toISOString(),

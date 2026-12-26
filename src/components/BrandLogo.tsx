@@ -5,13 +5,13 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Official Fytlist intertwined "FL" fashion monogram.
- * Renders via currentColor (obsidian on ivory headers, warm ivory on ink footers/sidebars).
+ * Official STYLELOOP intertwined "SL" fashion monogram.
+ * Renders via currentColor (obsidian #171717 on ivory headers, crisp white/ivory on ink footers/sidebars).
  * Per-instance SVG mask ID prevents collisions when multiple instances render together.
  */
 export function BrandLogoMark({ className = 'h-7 w-7' }: BrandLogoMarkProps) {
   const uid = useId().replace(/:/g, '')
-  const cutMidId = `fl-cut-mid-${uid}`
+  const weaveMaskId = `sl-weave-${uid}`
 
   return (
     <svg
@@ -22,21 +22,26 @@ export function BrandLogoMark({ className = 'h-7 w-7' }: BrandLogoMarkProps) {
       className={`shrink-0 ${className}`}
     >
       <defs>
-        <mask id={cutMidId}>
+        <mask id={weaveMaskId}>
           <rect width="64" height="64" fill="#FFFFFF" />
-          <rect x="30.2" y="26.8" width="12" height="9.6" fill="#000000" />
+          <path
+            d="M 25.8 32 C 33 34.2 38.8 37.8 38 43.2"
+            stroke="#000000"
+            strokeWidth="9"
+            strokeLinecap="butt"
+          />
         </mask>
       </defs>
-      <g fill="currentColor">
-        <rect x="14" y="12.6" width="4.8" height="38.8" />
-        <rect x="11.2" y="49.4" width="10.4" height="2" />
-        <rect x="14" y="12.6" width="16.8" height="4.4" />
-        <g mask={`url(#${cutMidId})`}>
-          <rect x="33.8" y="12.6" width="4.8" height="38.8" />
-          <rect x="33.8" y="47" width="19" height="4.4" />
-          <rect x="31.2" y="12.6" width="10" height="2" />
+      <g stroke="currentColor" strokeLinecap="butt" fill="none">
+        <g mask={`url(#${weaveMaskId})`}>
+          <path d="M 37 12.6 V 51.5" strokeWidth="4.6" />
+          <path d="M 34.7 49.4 H 53.5" strokeWidth="4.2" />
+          <path d="M 32.2 12.6 H 41.8" strokeWidth="2.1" />
         </g>
-        <rect x="14" y="29.5" width="28.6" height="4.2" />
+        <path
+          d="M 30.4 17.8 C 28 11.2 18.4 10.6 13.8 16.4 C 9.6 21.7 12.6 28.2 22.2 31 C 32.8 34 39.6 38.2 37.4 44.8 C 35 51.2 20.6 52.2 11.6 46.2"
+          strokeWidth="4.6"
+        />
       </g>
     </svg>
   )

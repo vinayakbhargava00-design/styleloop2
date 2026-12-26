@@ -10,6 +10,7 @@ interface SearchAutocompleteProps {
   placeholder?: string
   autoFocus?: boolean
   compact?: boolean
+  variant?: 'default' | 'pill'
   onNavigate?: () => void
   onQueryChange?: (q: string) => void
 }
@@ -19,6 +20,7 @@ export function SearchAutocomplete({
   placeholder = 'Search kurtas, sarees, oversized tees, sneakers…',
   autoFocus = false,
   compact = false,
+  variant = 'default',
   onNavigate,
   onQueryChange,
 }: SearchAutocompleteProps) {
@@ -125,9 +127,11 @@ export function SearchAutocomplete({
           submitSearch()
         }}
         className={`flex items-center border transition-colors ${
-          compact
-            ? 'border-line bg-ivory focus-within:border-ink px-3 h-10'
-            : 'border-ink/25 bg-ivory focus-within:border-ink px-4 h-12'
+          variant === 'pill'
+            ? 'h-12 rounded-full border-ivory/40 bg-ivory/95 pl-4 pr-1.5 shadow-lg backdrop-blur-md focus-within:border-ink'
+            : compact
+              ? 'border-line bg-ivory focus-within:border-ink px-3 h-10'
+              : 'border-ink/25 bg-ivory focus-within:border-ink px-4 h-12'
         }`}
       >
         <label htmlFor={inputId} className="visually-hidden">
@@ -137,7 +141,8 @@ export function SearchAutocomplete({
         <input
           ref={inputRef}
           id={inputId}
-          type="search"
+          type="text"
+          inputMode="search"
           enterKeyHint="search"
           value={query}
           onFocus={() => setOpen(true)}
@@ -154,7 +159,7 @@ export function SearchAutocomplete({
           aria-expanded={open}
           aria-controls={listboxId}
           aria-autocomplete="list"
-          className={`w-full bg-transparent px-3 text-ink placeholder:text-taupe/70 focus:outline-none ${
+          className={`w-full min-w-0 bg-transparent px-3 text-ink placeholder:text-taupe/75 focus:outline-none ${
             compact ? 'text-[13px]' : 'text-sm'
           }`}
         />
@@ -170,9 +175,13 @@ export function SearchAutocomplete({
         )}
         <button
           type="submit"
-          className={`shrink-0 uppercase tracking-[0.14em] text-ink hover:text-champagne-deep cursor-pointer ${
-            compact ? 'text-[10px] font-medium pl-2 border-l border-line' : 'text-[11px] font-medium pl-3 border-l border-line'
-          }`}
+          className={
+            variant === 'pill'
+              ? 'h-9 shrink-0 rounded-full bg-ink px-4 sm:px-5 text-[10px] font-medium uppercase tracking-[0.16em] text-ivory transition hover:bg-burgundy cursor-pointer'
+              : `shrink-0 uppercase tracking-[0.14em] text-ink hover:text-champagne-deep cursor-pointer ${
+                  compact ? 'text-[10px] font-medium pl-2 border-l border-line' : 'text-[11px] font-medium pl-3 border-l border-line'
+                }`
+          }
         >
           Search
         </button>
@@ -183,7 +192,9 @@ export function SearchAutocomplete({
           id={listboxId}
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 border border-line bg-ivory shadow-[0_18px_45px_rgba(23,23,21,0.12)]"
+          className={`absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[60dvh] overflow-y-auto border border-line bg-ivory shadow-[0_18px_45px_rgba(23,23,21,0.12)] ${
+            variant === 'pill' ? 'rounded-2xl' : ''
+          }`}
         >
           {!hasQuery ? (
             <div className="p-4">
