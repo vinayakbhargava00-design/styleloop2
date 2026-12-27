@@ -35,7 +35,6 @@ const MEGA_MENUS: Record<'men' | 'women' | 'traditional', MegaMenuConfig> = {
           { label: "Women's Western Wear", to: '/women?section=western' },
           { label: 'Dresses', to: '/women?section=dresses' },
           { label: 'Tops & T-Shirts', to: '/women?section=tops' },
-          { label: 'Co-ord Sets', to: '/women?section=co-ord-sets' },
           { label: 'Jeans & Bottoms', to: '/women?section=bottoms' },
           { label: 'Footwear', to: '/women?section=footwear' },
         ],

@@ -54,7 +54,7 @@ export function SearchAutocomplete({
   }, [])
 
   const categoryNames = useMemo(
-    () => Array.from(new Set(categories.map((c) => c.name))),
+    () => Array.from(new Set(categories.filter((c) => c.isActive).map((c) => c.name))),
     [categories],
   )
 

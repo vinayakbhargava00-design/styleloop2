@@ -31,7 +31,6 @@ export function inferFashionCategory(text: string): {
     { keywords: ['sherwani'], category: 'Sherwani', subcategory: 'Sherwani', audience: 'Men' },
     { keywords: ['nehru jacket', 'bundi', 'ethnic jacket'], category: 'Ethnic Jackets', subcategory: 'Ethnic Jackets', audience: 'Men' },
     { keywords: ['kurta'], category: "Men's Kurta", subcategory: "Men's Kurta", audience: 'Men' },
-    { keywords: ['co-ord', 'coord', 'matching set'], category: 'Co-ord Sets', subcategory: 'Two-Piece Sets', audience: 'Women' },
     { keywords: ['dress', 'maxi', 'midi', 'gown'], category: 'Dresses', subcategory: 'Midi Dresses', audience: 'Women' },
     { keywords: ['crop top', 'blouse', 'top', 'camisole'], category: 'Tops', subcategory: 'Everyday Tops', audience: 'Women' },
     { keywords: ['hoodie', 'sweatshirt'], category: 'Hoodies', subcategory: 'Pullover', audience: 'Unisex' },

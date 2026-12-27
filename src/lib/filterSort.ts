@@ -66,7 +66,7 @@ export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product)
     filter: (p) =>
       p.audience === 'Women' &&
       !isTraditionalProduct(p) &&
-      ['Dresses', 'Tops', 'Co-ord Sets', 'T-Shirts', 'Hoodies', 'Shirts', 'Bottoms'].includes(p.category),
+      ['Dresses', 'Tops', 'T-Shirts', 'Hoodies', 'Shirts', 'Bottoms'].includes(p.category),
     image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85',
   },
   {
@@ -86,12 +86,6 @@ export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product)
     slug: 'tops',
     filter: (p) => p.audience === 'Women' && ['Tops', 'T-Shirts'].includes(p.category),
     image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=85',
-  },
-  {
-    label: 'Co-ord Sets',
-    slug: 'co-ord-sets',
-    filter: (p) => p.audience === 'Women' && p.category === 'Co-ord Sets',
-    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85',
   },
   {
     label: 'Jeans & Bottoms',
@@ -142,7 +136,6 @@ export function getScopedCategoryUrl(audience: Audience, category: string): stri
   if (audience === 'Women') {
     if (cat === 'Dresses') return '/women?section=dresses'
     if (cat === 'Tops' || cat === 'T-Shirts') return '/women?section=tops'
-    if (cat === 'Co-ord Sets') return '/women?section=co-ord-sets'
     if (cat === 'Bottoms') return '/women?section=bottoms'
     if (cat === 'Kurtis') return '/women?section=kurtis'
     if (cat === 'Sarees') return '/women?section=sarees'
@@ -205,9 +198,7 @@ export const TRADITIONAL_CATEGORIES: { label: string; slug: string; filter: (p: 
     label: 'Salwar Suits',
     slug: 'salwar-suits',
     subtitle: 'Palazzo, kurta & sharara sets',
-    filter: (p) =>
-      p.category === 'Salwar Suits' ||
-      (p.category === 'Co-ord Sets' && /kurta|palazzo|ethnic/i.test(`${p.name} ${p.subcategory}`)),
+    filter: (p) => p.category === 'Salwar Suits',
     image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b0hsm8xpgs.jpg',
   },
   {
@@ -261,9 +252,6 @@ const WESTERN_EXCLUDE_FOR_TRADITIONAL = new Set([
 
 export function isTraditionalProduct(p: Product): boolean {
   if (TRADITIONAL_CATEGORY_NAMES.has(p.category)) return true
-  if (p.category === 'Co-ord Sets' && /kurta|palazzo|ethnic|salwar/i.test(`${p.name} ${p.subcategory}`)) {
-    return true
-  }
   if (WESTERN_EXCLUDE_FOR_TRADITIONAL.has(p.category)) return false
   return p.tags.some((t) => ['traditional', 'ethnic', 'wedding', 'kurta', 'saree', 'kurti'].includes(t.toLowerCase()))
 }

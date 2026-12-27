@@ -248,7 +248,7 @@ export function WomenPage() {
     <CatalogListing
       title={activeSection.slug === 'all' ? 'Women' : `Women · ${activeSection.label}`}
       kicker="Women's Edit · Western & Ethnic"
-      description="Strictly Women's curated edit across Western Wear, Dresses, Tops & T-Shirts, Co-ord Sets, Jeans, Kurtis, Sarees, Footwear, and Bags — plus unisex eyewear."
+      description="Strictly Women's curated edit across Western Wear, Dresses, Tops & T-Shirts, Jeans, Kurtis, Sarees, Footwear, and Bags — plus unisex eyewear."
       bannerImage={activeSection.image}
       products={sectionProducts}
       initialAudience="All"

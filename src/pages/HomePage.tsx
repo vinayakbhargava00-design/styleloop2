@@ -54,7 +54,7 @@ const BENTO_BOTTOM = [
 const BUDGET_TIERS = [
   { max: 299, label: 'Under ₹299', eyebrow: 'Smart Basics', note: 'Everyday tees, kurtis & staples' },
   { max: 499, label: 'Under ₹499', eyebrow: 'High Value', note: 'Trending fits without the markup' },
-  { max: 799, label: 'Under ₹799', eyebrow: 'Curated Picks', note: 'Statement shirts, sarees & co-ords' },
+  { max: 799, label: 'Under ₹799', eyebrow: 'Curated Picks', note: 'Statement shirts, sarees & kurtis' },
   { max: 999, label: 'Under ₹999', eyebrow: 'Complete Edit', note: 'Dresses, sets, bags & sneakers' },
 ] as const
 
@@ -90,7 +90,7 @@ const STYLE_EDITS = [
   {
     title: 'Weekend Outfits',
     tag: 'Relaxed Drape',
-    description: 'Effortless co-ord sets, textured knits, and travel silhouettes.',
+    description: 'Effortless summer dresses, textured knits, and travel silhouettes.',
     to: '/search?q=relaxed',
     img: 'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=85',
   },
