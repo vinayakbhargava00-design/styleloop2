@@ -100,19 +100,19 @@ const TRADITIONAL_EDITORIAL_CARDS = [
   {
     label: 'Kurtas',
     subtitle: 'Smart cotton & festive tailoring',
-    to: '/traditional?category=mens-kurta',
+    to: '/traditional?category=mens-kurta&audience=Men',
     img: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b0cg23g9p6.jpg',
   },
   {
     label: 'Sarees',
     subtitle: 'Mulmul cotton & zari drapes',
-    to: '/traditional?category=womens-sarees',
+    to: '/traditional?category=womens-sarees&audience=Women',
     img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
   },
   {
     label: 'Ethnic Sets',
     subtitle: 'Palazzo, salwar & kurta pairs',
-    to: '/traditional?category=salwar-suits',
+    to: '/traditional?category=salwar-suits&audience=Women',
     img: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b0hsm8xpgs.jpg',
   },
   {
@@ -124,7 +124,7 @@ const TRADITIONAL_EDITORIAL_CARDS = [
   {
     label: 'Indo-Western',
     subtitle: 'Fusion sets & tailored vests',
-    to: '/traditional?category=ethnic-jackets',
+    to: '/traditional?category=ethnic-jackets&audience=Men',
     img: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/1798179047452-zut3xy4.png',
   },
 ]

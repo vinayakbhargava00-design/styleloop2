@@ -227,19 +227,36 @@ export function scoreProductMatch(product: Product, rawQuery: string): number {
   const normQuery = normalizeText(rawQuery)
   if (!normQuery) return 1
 
-  const compactQuery = normQuery.replace(/\s+/g, '')
-  const fields = buildProductFields(product)
   const rawTokens = normQuery.split(' ').filter((t) => t.length >= 1)
 
+  // Respect explicit gender intent in search queries (so "men tshirt" never returns Women's items)
+  const genderTokenRe = /^(men|mens|man|male|gents|boys|women|womens|woman|female|ladies|girls)$/
+  const hasMenIntent = rawTokens.some((t) => /^(men|mens|man|male|gents|boys)$/.test(t))
+  const hasWomenIntent = rawTokens.some((t) => /^(women|womens|woman|female|ladies|girls)$/.test(t))
+  if (hasMenIntent && !hasWomenIntent && product.audience === 'Women') {
+    return 0
+  }
+  if (hasWomenIntent && !hasMenIntent && product.audience === 'Men') {
+    return 0
+  }
+
+  const topicTokens =
+    hasMenIntent !== hasWomenIntent ? rawTokens.filter((t) => !genderTokenRe.test(t)) : rawTokens
+  const activeTokens = topicTokens.length > 0 ? topicTokens : rawTokens
+  const effectiveQuery = activeTokens.join(' ')
+  const compactQuery = effectiveQuery.replace(/\s+/g, '')
+
+  const fields = buildProductFields(product)
+
   // Check whole-query canonical alias (handles "t shrt" -> "tshirt" -> "t-shirt")
-  const queryCanonicals = expandCanonical(normQuery)
+  const queryCanonicals = expandCanonical(effectiveQuery)
 
   let totalScore = 0
   let matchedTerms = 0
 
-  // Direct phrase match bonus across full query (including compact "tshirt" matching "t shirt" / "t-shirt")
+  // Direct phrase match bonus across query (including compact "tshirt" matching "t shirt" / "t-shirt")
   for (const field of fields) {
-    if (normQuery.length >= 3 && field.text.includes(normQuery)) {
+    if (effectiveQuery.length >= 3 && field.text.includes(effectiveQuery)) {
       totalScore += 18 * field.weight
       break
     }
@@ -275,13 +292,13 @@ export function scoreProductMatch(product: Product, rawQuery: string): number {
       }
       if (aliasHitScore > 0) {
         totalScore += aliasHitScore * 0.9
-        matchedTerms = Math.max(matchedTerms, rawTokens.length)
+        matchedTerms = Math.max(matchedTerms, activeTokens.length)
       }
     }
   }
 
   // Per-token scoring so multi-word queries like "ivory silk saree" or "mens kurta" rank accurately
-  const meaningfulTokens = rawTokens.filter((t) => t.length >= 2 || rawTokens.length === 1)
+  const meaningfulTokens = activeTokens.filter((t) => t.length >= 2 || activeTokens.length === 1)
   for (const token of meaningfulTokens) {
     let bestTokenScore = 0
     for (const field of fields) {

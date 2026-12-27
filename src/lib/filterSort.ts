@@ -1,28 +1,78 @@
-import type { FilterState, Product, SortOption } from '../types'
+import type { Audience, FilterState, Product, SortOption } from '../types'
 import { getVerifiedDiscountPercent } from './format'
 import { fuzzySearchProducts } from './search'
+
+export const MEN_SECTIONS: { label: string; slug: string; filter: (p: Product) => boolean; image: string }[] = [
+  {
+    label: 'All Men',
+    slug: 'all',
+    filter: (p) => p.audience === 'Men' || (p.audience === 'Unisex' && p.category === 'Accessories'),
+    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1600&q=85',
+  },
+  {
+    label: 'T-Shirts & Polos',
+    slug: 't-shirts',
+    filter: (p) => p.audience === 'Men' && p.category === 'T-Shirts',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/nobero-mens-cotton-oversized-fit-t-shirt-olive-green-pdmh-g1.jpg',
+  },
+  {
+    label: 'Casual Shirts',
+    slug: 'shirts',
+    filter: (p) => p.audience === 'Men' && p.category === 'Shirts',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/greciilooks-mens-crinkled-beige-casual-shirt.jpg',
+  },
+  {
+    label: 'Hoodies & Layers',
+    slug: 'hoodies',
+    filter: (p) => p.audience === 'Men' && p.category === 'Hoodies',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/leriya-fashion-textured-knit-oversized-zip-hoodi.jpg',
+  },
+  {
+    label: 'Cargos & Bottoms',
+    slug: 'bottoms',
+    filter: (p) => p.audience === 'Men' && p.category === 'Bottoms',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/rawlane-baggy-y2k-cargo-jeans-espresso.jpg',
+  },
+  {
+    label: "Kurtas & Ethnic",
+    slug: 'ethnic',
+    filter: (p) => p.audience === 'Men' && ["Men's Kurta", 'Sherwani', 'Ethnic Jackets'].includes(p.category),
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b0cg23g9p6.jpg',
+  },
+  {
+    label: 'Sneakers',
+    slug: 'sneakers',
+    filter: (p) => (p.audience === 'Men' || p.audience === 'Unisex') && ['Sneakers', 'Footwear'].includes(p.category),
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/chk-retro-suede-sneakers-beige.jpg',
+  },
+  {
+    label: 'Watches & Eyewear',
+    slug: 'accessories',
+    filter: (p) => (p.audience === 'Men' || p.audience === 'Unisex') && p.category === 'Accessories',
+    image: 'https://tvovirdccgjdaqjfjqoi.supabase.co/storage/v1/object/public/styleloop-media/products/csv-b00ecwg1nc.jpg',
+  },
+]
 
 export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product) => boolean; image: string }[] = [
   {
     label: 'All Women',
     slug: 'all',
-    filter: (p) => p.audience === 'Women' || p.audience === 'Unisex',
+    filter: (p) => p.audience === 'Women' || (p.audience === 'Unisex' && p.category === 'Accessories'),
     image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85',
   },
   {
     label: "Women's Western Wear",
     slug: 'western',
     filter: (p) =>
-      (p.audience === 'Women' || p.audience === 'Unisex') &&
+      p.audience === 'Women' &&
+      !isTraditionalProduct(p) &&
       ['Dresses', 'Tops', 'Co-ord Sets', 'T-Shirts', 'Hoodies', 'Shirts', 'Bottoms'].includes(p.category),
     image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85',
   },
   {
     label: "Women's Ethnic Wear",
     slug: 'ethnic',
-    filter: (p) =>
-      p.audience === 'Women' &&
-      ['Sarees', 'Kurtis', 'Lehengas', 'Anarkali Suits', 'Salwar Suits'].includes(p.category),
+    filter: (p) => p.audience === 'Women' && isTraditionalProduct(p),
     image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
   },
   {
@@ -30,6 +80,24 @@ export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product)
     slug: 'dresses',
     filter: (p) => p.audience === 'Women' && p.category === 'Dresses',
     image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    label: 'Tops & T-Shirts',
+    slug: 'tops',
+    filter: (p) => p.audience === 'Women' && ['Tops', 'T-Shirts'].includes(p.category),
+    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    label: 'Co-ord Sets',
+    slug: 'co-ord-sets',
+    filter: (p) => p.audience === 'Women' && p.category === 'Co-ord Sets',
+    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    label: 'Jeans & Bottoms',
+    slug: 'bottoms',
+    filter: (p) => p.audience === 'Women' && p.category === 'Bottoms',
+    image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85',
   },
   {
     label: 'Kurtis',
@@ -44,18 +112,6 @@ export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product)
     image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&q=85',
   },
   {
-    label: 'Co-ord Sets',
-    slug: 'co-ord-sets',
-    filter: (p) => p.audience === 'Women' && p.category === 'Co-ord Sets',
-    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85',
-  },
-  {
-    label: 'Tops',
-    slug: 'tops',
-    filter: (p) => p.audience === 'Women' && p.category === 'Tops',
-    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=85',
-  },
-  {
     label: 'Footwear',
     slug: 'footwear',
     filter: (p) =>
@@ -63,7 +119,44 @@ export const WOMEN_SECTIONS: { label: string; slug: string; filter: (p: Product)
       ['Footwear', 'Sneakers'].includes(p.category),
     image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=85',
   },
+  {
+    label: 'Bags & Accessories',
+    slug: 'accessories',
+    filter: (p) => (p.audience === 'Women' || p.audience === 'Unisex') && p.category === 'Accessories',
+    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85',
+  },
 ]
+
+export function getScopedCategoryUrl(audience: Audience, category: string): string {
+  const cat = category.trim()
+  if (audience === 'Men') {
+    if (cat === 'T-Shirts') return '/men?section=t-shirts'
+    if (cat === 'Shirts') return '/men?section=shirts'
+    if (cat === 'Hoodies') return '/men?section=hoodies'
+    if (cat === 'Bottoms') return '/men?section=bottoms'
+    if (cat === "Men's Kurta" || cat === 'Sherwani' || cat === 'Ethnic Jackets') return '/men?section=ethnic'
+    if (cat === 'Sneakers' || cat === 'Footwear') return '/men?section=sneakers'
+    if (cat === 'Accessories') return '/men?section=accessories'
+    return '/men'
+  }
+  if (audience === 'Women') {
+    if (cat === 'Dresses') return '/women?section=dresses'
+    if (cat === 'Tops' || cat === 'T-Shirts') return '/women?section=tops'
+    if (cat === 'Co-ord Sets') return '/women?section=co-ord-sets'
+    if (cat === 'Bottoms') return '/women?section=bottoms'
+    if (cat === 'Kurtis') return '/women?section=kurtis'
+    if (cat === 'Sarees') return '/women?section=sarees'
+    if (cat === 'Footwear' || cat === 'Sneakers') return '/women?section=footwear'
+    if (cat === 'Accessories') return '/women?section=accessories'
+    if (cat === 'Lehengas') return '/traditional?category=lehengas&audience=Women'
+    if (cat === 'Anarkali Suits') return '/traditional?category=anarkali-suits&audience=Women'
+    if (cat === 'Salwar Suits') return '/traditional?category=salwar-suits&audience=Women'
+    return '/women'
+  }
+  if (cat === 'Accessories') return '/accessories'
+  if (cat === 'Sneakers' || cat === 'Footwear') return '/sneakers'
+  return `/search?q=${encodeURIComponent(cat)}`
+}
 
 export const TRADITIONAL_CATEGORIES: { label: string; slug: string; filter: (p: Product) => boolean; image: string; subtitle: string }[] = [
   {

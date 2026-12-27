@@ -13,38 +13,203 @@ import {
 } from '../lib/format'
 import {
   isTraditionalProduct,
+  matchesAudience,
+  MEN_SECTIONS,
   TRADITIONAL_CATEGORIES,
   WOMEN_SECTIONS,
 } from '../lib/filterSort'
 import { getSuggestedKeywords } from '../lib/search'
+import type { Audience } from '../types'
+
+const MEN_TRADITIONAL_SLUGS = new Set([
+  'mens-kurta',
+  'sherwani',
+  'ethnic-jackets',
+  'festive-wear',
+  'wedding-wear',
+])
+
+const WOMEN_TRADITIONAL_SLUGS = new Set([
+  'womens-sarees',
+  'lehengas',
+  'anarkali-suits',
+  'salwar-suits',
+  'kurtis',
+  'festive-wear',
+  'wedding-wear',
+])
+
+function parseAudienceParam(raw: string | null): Audience | 'All' {
+  if (raw === 'Men' || raw === 'Women' || raw === 'Unisex') return raw
+  return 'All'
+}
 
 export function ShopPage() {
   const { products } = useStore()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
+
+  const setAudience = (nextAud: Audience | 'All') => {
+    const next = new URLSearchParams(searchParams)
+    if (nextAud === 'All') next.delete('audience')
+    else next.set('audience', nextAud)
+    setSearchParams(next, { replace: true })
+  }
+
   return (
     <CatalogListing
-      title="All Products"
+      title={audienceParam === 'All' ? 'All Products' : `${audienceParam} Collection`}
       kicker="The Complete Edit"
       description="Explore every curated contemporary piece, traditional silhouette, sneaker, and accessory available on StyleLoop."
       products={products}
+      initialAudience={audienceParam}
+      headerSlot={
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['All', 'All Collections'],
+                ['Men', 'Men Only'],
+                ['Women', 'Women Only'],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setAudience(val)}
+                aria-pressed={audienceParam === val}
+                className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                  audienceParam === val
+                    ? 'border-ink bg-ink text-ivory'
+                    : 'border-line bg-ivory text-ink hover:border-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 text-[11px] uppercase tracking-[0.14em] text-taupe">
+            <Link to="/men" className="underline underline-offset-4 hover:text-ink">
+              Men&apos;s Sections →
+            </Link>
+            <Link to="/women" className="underline underline-offset-4 hover:text-ink">
+              Women&apos;s Sections →
+            </Link>
+          </div>
+        </div>
+      }
     />
   )
 }
 
 export function MenPage() {
   const { products } = useStore()
-  const menProducts = useMemo(
-    () => products.filter((p) => p.audience === 'Men' || p.audience === 'Unisex'),
-    [products],
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeSlug = searchParams.get('section') || 'all'
+
+  const activeSection = useMemo(
+    () => MEN_SECTIONS.find((s) => s.slug === activeSlug) || MEN_SECTIONS[0],
+    [activeSlug],
   )
+
+  const sectionProducts = useMemo(
+    () => products.filter((p) => p.published && activeSection.filter(p)),
+    [products, activeSection],
+  )
+
+  const countsBySlug = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const sec of MEN_SECTIONS) {
+      map.set(sec.slug, products.filter((p) => p.published && sec.filter(p)).length)
+    }
+    return map
+  }, [products])
+
+  const selectSection = (slug: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (slug === 'all') next.delete('section')
+    else next.set('section', slug)
+    setSearchParams(next, { replace: true })
+  }
+
   return (
     <CatalogListing
-      title="Men"
-      kicker="Modern Wardrobe"
-      description="Tailored linen shirts, oversized cotton staples, utility trousers, heritage kurtas, sherwanis, and everyday trainers."
-      bannerImage="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1600&q=85"
-      products={menProducts}
-      initialAudience="Men"
+      title={activeSection.slug === 'all' ? 'Men' : `Men · ${activeSection.label}`}
+      kicker="Men's Streetwear, Ethnic & Footwear"
+      description="Strictly Men's curated wardrobe across Oversized Tees, Casual Shirts, Hoodies, Cargos, Kurtas, Court Sneakers, Watches, and Unisex Eyewear."
+      bannerImage={activeSection.image}
+      products={sectionProducts}
+      initialAudience="All"
       hideAudienceFilter
+      headerSlot={
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-taupe">
+              Shop Men&apos;s Categories
+            </p>
+            {activeSection.slug !== 'all' && (
+              <button
+                type="button"
+                onClick={() => selectSection('all')}
+                className="text-[11px] uppercase tracking-[0.14em] text-ink underline underline-offset-4 cursor-pointer"
+              >
+                Show All Men
+              </button>
+            )}
+          </div>
+
+          <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-2">
+            {MEN_SECTIONS.map((sec) => {
+              const selected = sec.slug === activeSection.slug
+              const count = countsBySlug.get(sec.slug) || 0
+              return (
+                <button
+                  key={sec.slug}
+                  type="button"
+                  onClick={() => selectSection(sec.slug)}
+                  aria-pressed={selected}
+                  className={`shrink-0 border px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                    selected
+                      ? 'border-ink bg-ink text-ivory'
+                      : 'border-line bg-ivory text-ink hover:border-ink'
+                  }`}
+                >
+                  {sec.label}
+                  <span className={`ml-2 text-[10px] ${selected ? 'text-champagne' : 'text-taupe'}`}>
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {activeSection.slug === 'all' && (
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+              {MEN_SECTIONS.slice(1).map((sec) => (
+                <button
+                  key={sec.slug}
+                  type="button"
+                  onClick={() => selectSection(sec.slug)}
+                  className="group relative overflow-hidden bg-sand text-left aspect-[4/3] cursor-pointer"
+                >
+                  <EditorialImage
+                    src={sec.image}
+                    alt={sec.label}
+                    className="h-full w-full transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-[#0B0B0D]/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                    <p className="font-display text-lg uppercase leading-tight">{sec.label}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#CCFF00]">
+                      {countsBySlug.get(sec.slug) || 0} pieces
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      }
     />
   )
 }
@@ -81,9 +246,9 @@ export function WomenPage() {
 
   return (
     <CatalogListing
-      title={activeSection.slug === 'all' ? 'Women' : activeSection.label}
+      title={activeSection.slug === 'all' ? 'Women' : `Women · ${activeSection.label}`}
       kicker="Women's Edit · Western & Ethnic"
-      description="Dedicated sections for Western Wear, Ethnic Wear, Dresses, Kurtis, Sarees, Co-ord Sets, Tops, and Footwear — plus curated unisex staples."
+      description="Strictly Women's curated edit across Western Wear, Dresses, Tops & T-Shirts, Co-ord Sets, Jeans, Kurtis, Sarees, Footwear, and Bags — plus unisex eyewear."
       bannerImage={activeSection.image}
       products={sectionProducts}
       initialAudience="All"
@@ -133,7 +298,7 @@ export function WomenPage() {
 
           {/* Editorial Mini-Cards when on All Women */}
           {activeSection.slug === 'all' && (
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {WOMEN_SECTIONS.slice(1).map((sec) => (
                 <button
                   key={sec.slug}
@@ -167,20 +332,35 @@ export function TraditionalPage() {
   const { products } = useStore()
   const [searchParams, setSearchParams] = useSearchParams()
   const activeSlug = searchParams.get('category') || 'all'
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
+
+  const visibleCategories = useMemo(() => {
+    if (audienceParam === 'Men') return TRADITIONAL_CATEGORIES.filter((c) => MEN_TRADITIONAL_SLUGS.has(c.slug))
+    if (audienceParam === 'Women') return TRADITIONAL_CATEGORIES.filter((c) => WOMEN_TRADITIONAL_SLUGS.has(c.slug))
+    return TRADITIONAL_CATEGORIES
+  }, [audienceParam])
 
   const allTraditional = useMemo(
-    () => products.filter((p) => p.published && isTraditionalProduct(p)),
-    [products],
+    () =>
+      products.filter(
+        (p) => p.published && isTraditionalProduct(p) && matchesAudience(p, audienceParam),
+      ),
+    [products, audienceParam],
   )
 
   const activeCategory = useMemo(
-    () => TRADITIONAL_CATEGORIES.find((c) => c.slug === activeSlug) || null,
-    [activeSlug],
+    () => visibleCategories.find((c) => c.slug === activeSlug) || null,
+    [visibleCategories, activeSlug],
   )
 
   const displayProducts = useMemo(
-    () => (activeCategory ? products.filter((p) => p.published && activeCategory.filter(p)) : allTraditional),
-    [products, activeCategory, allTraditional],
+    () =>
+      activeCategory
+        ? products.filter(
+            (p) => p.published && activeCategory.filter(p) && matchesAudience(p, audienceParam),
+          )
+        : allTraditional,
+    [products, activeCategory, allTraditional, audienceParam],
   )
 
   const setCategory = (slug: string) => {
@@ -190,33 +370,77 @@ export function TraditionalPage() {
     setSearchParams(next, { replace: true })
   }
 
+  const setAudience = (nextAud: Audience | 'All') => {
+    const next = new URLSearchParams(searchParams)
+    if (nextAud === 'All') {
+      next.delete('audience')
+    } else {
+      next.set('audience', nextAud)
+      if (
+        activeSlug !== 'all' &&
+        ((nextAud === 'Men' && !MEN_TRADITIONAL_SLUGS.has(activeSlug)) ||
+          (nextAud === 'Women' && !WOMEN_TRADITIONAL_SLUGS.has(activeSlug)))
+      ) {
+        next.delete('category')
+      }
+    }
+    setSearchParams(next, { replace: true })
+  }
+
   return (
     <CatalogListing
-      title={activeCategory ? activeCategory.label : 'Traditional Wear'}
+      title={
+        activeCategory
+          ? activeCategory.label
+          : audienceParam === 'All'
+            ? 'Traditional Wear'
+            : `${audienceParam}'s Traditional`
+      }
       kicker="Heritage & Craft"
       description={
         activeCategory
           ? activeCategory.subtitle
-          : 'Curated Indian ethnic attire across Men’s Kurtas, Sherwanis, Ethnic Jackets, Sarees, Lehengas, Anarkali Suits, Salwar Suits, Kurtis, Festive & Wedding Wear.'
+          : 'Separated Women’s Heritage (Sarees, Kurtis, Lehengas, Ethnic Sets) and Men’s Festive Tailoring (Kurtas, Sherwanis, Ethnic Jackets).'
       }
       bannerImage={
         activeCategory?.image ||
         'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1600&q=85'
       }
       products={displayProducts}
+      hideAudienceFilter
       headerSlot={
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-taupe">
-              Traditional Collections
-            </p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ['All', 'All Traditional'],
+                  ['Women', "Women's Heritage"],
+                  ['Men', "Men's Ethnic"],
+                ] as const
+              ).map(([aud, label]) => (
+                <button
+                  key={aud}
+                  type="button"
+                  onClick={() => setAudience(aud)}
+                  aria-pressed={audienceParam === aud}
+                  className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                    audienceParam === aud
+                      ? 'border-ink bg-ink text-ivory'
+                      : 'border-line bg-ivory text-ink hover:border-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             {activeCategory && (
               <button
                 type="button"
                 onClick={() => setCategory('all')}
                 className="text-[11px] uppercase tracking-[0.14em] text-ink underline underline-offset-4 cursor-pointer"
               >
-                View All Traditional
+                View All {audienceParam === 'All' ? 'Traditional' : audienceParam}
               </button>
             )}
           </div>
@@ -232,8 +456,10 @@ export function TraditionalPage() {
             >
               All ({allTraditional.length})
             </button>
-            {TRADITIONAL_CATEGORIES.map((cat) => {
-              const count = products.filter((p) => p.published && cat.filter(p)).length
+            {visibleCategories.map((cat) => {
+              const count = products.filter(
+                (p) => p.published && cat.filter(p) && matchesAudience(p, audienceParam),
+              ).length
               const active = activeSlug === cat.slug
               return (
                 <button
@@ -253,7 +479,7 @@ export function TraditionalPage() {
 
           {!activeCategory && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {TRADITIONAL_CATEGORIES.map((cat) => (
+              {visibleCategories.map((cat) => (
                 <button
                   key={cat.slug}
                   type="button"
@@ -426,36 +652,133 @@ export function FestivePage() {
 
 export function SneakersPage() {
   const { products } = useStore()
-  const items = useMemo(() => products.filter((p) => p.category === 'Sneakers'), [products])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
+
+  const items = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          p.published &&
+          ['Sneakers', 'Footwear'].includes(p.category) &&
+          matchesAudience(p, audienceParam),
+      ),
+    [products, audienceParam],
+  )
+
+  const setAudience = (nextAud: Audience | 'All') => {
+    const next = new URLSearchParams(searchParams)
+    if (nextAud === 'All') next.delete('audience')
+    else next.set('audience', nextAud)
+    setSearchParams(next, { replace: true })
+  }
+
   return (
     <CatalogListing
-      title="Sneakers"
+      title={audienceParam === 'All' ? 'Sneakers & Footwear' : `${audienceParam}'s Footwear`}
       kicker="Footwear Edit"
-      description="Low-profile court classics and lightweight retro runners designed for everyday versatility."
+      description="Separated Men's court runners & sneakers and Women's heels & footwear for clear browsing."
       bannerImage="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=85"
       products={items}
+      hideAudienceFilter
       hideCategoryFilter
+      headerSlot={
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['All', 'All Footwear'],
+              ['Men', "Men's Sneakers"],
+              ['Women', "Women's Footwear"],
+            ] as const
+          ).map(([aud, label]) => (
+            <button
+              key={aud}
+              type="button"
+              onClick={() => setAudience(aud)}
+              aria-pressed={audienceParam === aud}
+              className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                audienceParam === aud
+                  ? 'border-ink bg-ink text-ivory'
+                  : 'border-line bg-ivory text-ink hover:border-ink'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
     />
   )
 }
 
 export function AccessoriesPage() {
   const { products } = useStore()
-  const items = useMemo(() => products.filter((p) => p.category === 'Accessories'), [products])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
+
+  const items = useMemo(
+    () =>
+      products.filter(
+        (p) => p.published && p.category === 'Accessories' && matchesAudience(p, audienceParam),
+      ),
+    [products, audienceParam],
+  )
+
+  const setAudience = (nextAud: Audience | 'All') => {
+    const next = new URLSearchParams(searchParams)
+    if (nextAud === 'All') next.delete('audience')
+    else next.set('audience', nextAud)
+    setSearchParams(next, { replace: true })
+  }
+
   return (
     <CatalogListing
-      title="Accessories"
+      title={
+        audienceParam === 'Men'
+          ? "Men's Accessories"
+          : audienceParam === 'Women'
+            ? "Women's Accessories"
+            : 'Accessories'
+      }
       kicker="Refined Finishing Touches"
-      description="Sculpted mini bags, daily totes, acetate eyewear, and minimalist watches with understated champagne details."
+      description="Men's watches & eyewear separated cleanly from Women's sculpted bags & totes."
       bannerImage="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1600&q=85"
       products={items}
+      hideAudienceFilter
       hideCategoryFilter
+      headerSlot={
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['All', 'All Accessories'],
+              ['Men', "Men's Watches & Eyewear"],
+              ['Women', "Women's Bags & Eyewear"],
+            ] as const
+          ).map(([aud, label]) => (
+            <button
+              key={aud}
+              type="button"
+              onClick={() => setAudience(aud)}
+              aria-pressed={audienceParam === aud}
+              className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                audienceParam === aud
+                  ? 'border-ink bg-ink text-ivory'
+                  : 'border-line bg-ivory text-ink hover:border-ink'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      }
     />
   )
 }
 
 export function NewArrivalsPage() {
   const { products } = useStore()
+  const [searchParams] = useSearchParams()
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
   const items = useMemo(() => {
     const flagged = products.filter((p) => p.isNewArrival)
     return flagged.length > 0 ? flagged : products
@@ -464,9 +787,10 @@ export function NewArrivalsPage() {
     <CatalogListing
       title="New Arrivals"
       kicker="Just Added"
-      description="Freshly curated drops across Western essentials, Women's seasonal silhouettes, Traditional weaves, and Sneakers."
+      description="Freshly curated drops across Men's streetwear essentials, Women's seasonal silhouettes, Traditional weaves, and Sneakers."
       bannerImage="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=85"
       products={items}
+      initialAudience={audienceParam}
       initialSort="newest"
     />
   )
@@ -474,6 +798,8 @@ export function NewArrivalsPage() {
 
 export function TrendingPage() {
   const { products } = useStore()
+  const [searchParams] = useSearchParams()
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
   const items = useMemo(() => {
     const flagged = products.filter((p) => p.isTrending || p.featured)
     return flagged.length > 0 ? flagged : products
@@ -485,6 +811,7 @@ export function TrendingPage() {
       description="Community-favourite pieces across oversized essentials, festive ethnic wear, satin evening dresses, and court sneakers."
       bannerImage="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=85"
       products={items}
+      initialAudience={audienceParam}
       initialSort="popular"
     />
   )
@@ -494,6 +821,7 @@ export function BestDealsPage() {
   const { products } = useStore()
   const [searchParams, setSearchParams] = useSearchParams()
 
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
   const urlMax = searchParams.get('max')
   const urlTier = searchParams.get('tier')
   const tier: 'all' | '299' | '499' | '799' | '999' | 'verified' =
@@ -512,20 +840,28 @@ export function BestDealsPage() {
     setSearchParams(next, { replace: true })
   }
 
+  const selectAudience = (nextAud: Audience | 'All') => {
+    const next = new URLSearchParams(searchParams)
+    if (nextAud === 'All') next.delete('audience')
+    else next.set('audience', nextAud)
+    setSearchParams(next, { replace: true })
+  }
+
   const filtered = useMemo(() => {
+    const audienceFiltered = products.filter((p) => p.published && matchesAudience(p, audienceParam))
     if (tier === '299' || tier === '499' || tier === '799' || tier === '999') {
       const cap = Number(tier)
-      return products.filter((p) => p.price > 0 && p.price <= cap)
+      return audienceFiltered.filter((p) => p.price > 0 && p.price <= cap)
     }
     if (tier === 'verified') {
-      return products.filter(
+      return audienceFiltered.filter(
         (p) => getVerifiedDiscountPercent(p.price, p.originalPrice, p.discountVerified) !== null,
       )
     }
-    return products
-  }, [products, tier])
+    return audienceFiltered
+  }, [products, tier, audienceParam])
 
-  const title =
+  const baseTitle =
     tier === '299'
       ? 'Under ₹299'
       : tier === '499'
@@ -538,38 +874,66 @@ export function BestDealsPage() {
               ? 'Verified Deals'
               : 'Best Deals'
 
+  const title = audienceParam === 'All' ? baseTitle : `${audienceParam} · ${baseTitle}`
+
   return (
     <CatalogListing
       title={title}
       kicker="Smarter Spends"
-      description="Browse budget-friendly finds and retailer-verified savings. We never invent or inflate original prices."
+      description="Browse budget-friendly finds and retailer-verified savings, separated cleanly by Men and Women collections."
       bannerImage="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85"
       products={filtered}
+      hideAudienceFilter
       initialSort="price-asc"
       headerSlot={
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['all', 'All Value Finds'],
-              ['299', 'Under ₹299'],
-              ['499', 'Under ₹499'],
-              ['799', 'Under ₹799'],
-              ['999', 'Under ₹999'],
-              ['verified', 'Verified Discounts Only'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => selectTier(id)}
-              aria-pressed={tier === id}
-              className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
-                tier === id ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-burgundy'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['All', 'All Collections'],
+                ['Men', 'Men Only'],
+                ['Women', 'Women Only'],
+              ] as const
+            ).map(([aud, label]) => (
+              <button
+                key={aud}
+                type="button"
+                onClick={() => selectAudience(aud)}
+                aria-pressed={audienceParam === aud}
+                className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                  audienceParam === aud
+                    ? 'border-ink bg-ink text-ivory'
+                    : 'border-line bg-ivory text-ink hover:border-burgundy'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['all', 'All Value Finds'],
+                ['299', 'Under ₹299'],
+                ['499', 'Under ₹499'],
+                ['799', 'Under ₹799'],
+                ['999', 'Under ₹999'],
+                ['verified', 'Verified Discounts Only'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => selectTier(id)}
+                aria-pressed={tier === id}
+                className={`border px-4 py-2 text-[11px] uppercase tracking-[0.14em] transition cursor-pointer ${
+                  tier === id ? 'border-ink bg-ink text-ivory' : 'border-line bg-ivory text-ink hover:border-burgundy'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       }
       emptyNote={
@@ -585,6 +949,7 @@ export function SearchPage() {
   const { products } = useStore()
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuery = searchParams.get('q') || ''
+  const audienceParam = parseAudienceParam(searchParams.get('audience'))
   const suggestions = useMemo(() => getSuggestedKeywords(products), [products])
 
   const handleQueryChange = (q: string) => {
@@ -600,6 +965,7 @@ export function SearchPage() {
       kicker="Typo-Tolerant Global Search"
       description="Searches product names, brands, categories, clothing types, colours, tags, and descriptions with smart fuzzy matching."
       products={products}
+      initialAudience={audienceParam}
       initialQuery={urlQuery}
       showInlineSearch={false}
       onQueryChange={handleQueryChange}

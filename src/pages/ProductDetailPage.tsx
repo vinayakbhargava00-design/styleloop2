@@ -15,6 +15,7 @@ import { EditorialImage } from '../components/EditorialImage'
 import { ProductCard } from '../components/ProductCard'
 import { useStore } from '../context/StoreContext'
 import { recordAffiliateClick, submitReview } from '../lib/catalog'
+import { getScopedCategoryUrl } from '../lib/filterSort'
 import {
   formatRupee,
   formatShortDate,
@@ -157,7 +158,7 @@ export function ProductDetailPage() {
           {product.audience}
         </Link>
         <ChevronRight size={12} />
-        <Link to={`/search?q=${encodeURIComponent(product.category)}`} className="hover:text-ink">
+        <Link to={getScopedCategoryUrl(product.audience, product.category)} className="hover:text-ink">
           {product.category}
         </Link>
         <ChevronRight size={12} />

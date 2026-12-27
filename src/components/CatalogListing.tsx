@@ -78,8 +78,17 @@ export function CatalogListing({
   }, [initialQuery])
 
   const filterOptions = useMemo(() => extractFilterOptions(products), [products])
-  const results = useMemo(() => applyFiltersAndSort(products, filters), [products, filters])
-  const activeCount = useMemo(() => countActiveFilters(filters), [filters])
+
+  const effectiveFilters = useMemo<FilterState>(
+    () =>
+      filters.category !== 'All' && !filterOptions.categories.includes(filters.category)
+        ? { ...filters, category: 'All', subcategory: 'All' }
+        : filters,
+    [filters, filterOptions.categories],
+  )
+
+  const results = useMemo(() => applyFiltersAndSort(products, effectiveFilters), [products, effectiveFilters])
+  const activeCount = useMemo(() => countActiveFilters(effectiveFilters), [effectiveFilters])
   const suggestedKeywords = useMemo(() => getSuggestedKeywords(products), [products])
 
   const handleSortChange = (nextSort: SortOption) => {
@@ -226,7 +235,7 @@ export function CatalogListing({
           <aside aria-label="Product filters" className="hidden lg:block lg:border-r lg:border-line lg:pr-7">
             <div className="sticky top-[96px]">
               <FilterControls
-                filters={filters}
+                filters={effectiveFilters}
                 onChange={setFilters}
                 options={filterOptions}
                 hideAudience={hideAudienceFilter}
@@ -238,7 +247,7 @@ export function CatalogListing({
           {/* Results Column */}
           <div>
             <ActiveFilterChips
-              filters={filters}
+              filters={effectiveFilters}
               onChange={setFilters}
               onClearAll={clearAll}
               hideAudience={hideAudienceFilter}
@@ -297,7 +306,7 @@ export function CatalogListing({
       {/* Mobile Filter Drawer */}
       <MobileFilterDrawer
         dialogRef={drawerRef}
-        filters={filters}
+        filters={effectiveFilters}
         onApply={setFilters}
         options={filterOptions}
         hideAudience={hideAudienceFilter}
